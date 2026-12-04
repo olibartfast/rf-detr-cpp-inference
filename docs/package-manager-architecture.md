@@ -53,7 +53,7 @@ deps_declare(OnnxRuntime
     DEFINITIONS         USE_ONNX_RUNTIME
     APT                 OFF
     PROVIDED_ACQUIRE    DOWNLOAD
-    PROVIDED_URL        "https://github.com/microsoft/onnxruntime/releases/download/v${_onnxruntime_version}/${_onnxruntime_archive}.${_onnxruntime_extension}"
+    PROVIDED_URL        "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/${_onnxruntime_version}/microsoft.ml.onnxruntime.${_onnxruntime_version}.nupkg"
     PROVIDED_VERSION    "${_onnxruntime_version}"
     PROVIDED_SUBDIR     "${_onnxruntime_archive}"
     PROVIDED_INCLUDE    "include"

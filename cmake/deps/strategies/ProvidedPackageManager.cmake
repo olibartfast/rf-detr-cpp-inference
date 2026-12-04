@@ -166,10 +166,17 @@ function(deps_provided_resolve_download NAME)
     deps_decl_get(${NAME} PROVIDED_SUBDIR       _sub)
     deps_decl_get(${NAME} PROVIDED_HEADER_GUARD _hg)
     deps_decl_get(${NAME} PROVIDED_ROOT_CACHE   _cache)
+    deps_decl_get(${NAME} PROVIDED_ARCHIVE_HAS_ROOT _has_root)
 
     get_filename_component(_archive_name "${_url}" NAME)
     set(_archive "${DEPS_PROVIDED_DIR}/${_archive_name}")
     set(_install_dir "${DEPS_PROVIDED_DIR}/${_sub}")
+    # Most archives carry a single top-level directory named after the package. A
+    # package whose archive is flat (the NuGet ONNX Runtime package is one) sets
+    # this to FALSE so extraction lands inside the subdirectory the catalog names.
+    if("${_has_root}" STREQUAL "")
+        set(_has_root TRUE)
+    endif()
 
     if(NOT EXISTS "${_install_dir}/${_hg}")
         file(MAKE_DIRECTORY "${DEPS_PROVIDED_DIR}")
@@ -189,16 +196,55 @@ function(deps_provided_resolve_download NAME)
             message(STATUS "[deps] using cached ${NAME} archive: ${_archive}")
         endif()
         message(STATUS "[deps] extracting ${_archive}...")
-        execute_process(COMMAND ${CMAKE_COMMAND} -E tar xzf "${_archive}"
-            WORKING_DIRECTORY "${DEPS_PROVIDED_DIR}" RESULT_VARIABLE _rc)
+        if(_has_root)
+            execute_process(COMMAND ${CMAKE_COMMAND} -E tar xzf "${_archive}"
+                WORKING_DIRECTORY "${DEPS_PROVIDED_DIR}" RESULT_VARIABLE _rc)
+        else()
+            file(MAKE_DIRECTORY "${_install_dir}")
+            execute_process(COMMAND ${CMAKE_COMMAND} -E tar xzf "${_archive}"
+                WORKING_DIRECTORY "${_install_dir}" RESULT_VARIABLE _rc)
+        endif()
         if(NOT _rc EQUAL 0)
             message(FATAL_ERROR "[deps] ${NAME} extraction failed: ${_rc}")
         endif()
-        if(NOT EXISTS "${_install_dir}/${_hg}")
-            message(FATAL_ERROR "[deps] ${NAME}: expected '${_hg}' not found at ${_install_dir}")
-        endif()
     else()
         message(STATUS "[deps] found existing ${NAME} at ${_install_dir}")
+    endif()
+
+    # Some archives ship one unversioned library whose ELF/Mach-O SONAME is versioned;
+    # the loader then asks for a name the archive does not contain. Create it as a
+    # symlink, falling back to a copy where symlinks are unavailable.
+    deps_decl_get(${NAME} PROVIDED_FILE_ALIASES _aliases)
+    foreach(_alias_spec ${_aliases})
+        string(REPLACE "=" ";" _alias_pair "${_alias_spec}")
+        list(GET _alias_pair 0 _alias)
+        list(GET _alias_pair 1 _alias_target)
+        # A previous run may have left a symlink whose target this change moved.
+        if(IS_SYMLINK "${_install_dir}/${_alias}" AND NOT EXISTS "${_install_dir}/${_alias}")
+            file(REMOVE "${_install_dir}/${_alias}")
+        endif()
+        if(NOT EXISTS "${_install_dir}/${_alias}")
+            get_filename_component(_alias_dir "${_alias}" DIRECTORY)
+            file(RELATIVE_PATH _alias_rel
+                "${_install_dir}/${_alias_dir}" "${_install_dir}/${_alias_target}")
+            execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink
+                    "${_alias_rel}" "${_install_dir}/${_alias}"
+                RESULT_VARIABLE _alias_rc OUTPUT_QUIET ERROR_QUIET)
+            if(NOT _alias_rc EQUAL 0)
+                if(IS_DIRECTORY "${_install_dir}/${_alias_target}")
+                    execute_process(COMMAND ${CMAKE_COMMAND} -E copy_directory
+                        "${_install_dir}/${_alias_target}" "${_install_dir}/${_alias}")
+                else()
+                    execute_process(COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${_install_dir}/${_alias_target}" "${_install_dir}/${_alias}")
+                endif()
+            endif()
+        endif()
+    endforeach()
+
+    # Verified after the aliases: a flat archive may only expose the guard through one.
+    if(NOT EXISTS "${_install_dir}/${_hg}")
+        message(FATAL_ERROR "[deps] ${NAME}: expected '${_hg}' not found at ${_install_dir}")
     endif()
 
     if(_cache)
