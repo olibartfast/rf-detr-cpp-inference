@@ -1,5 +1,6 @@
 #include "media.hpp"
 
+#include "exif_orientation.hpp"
 #include "processing_utils.hpp"
 
 #include <algorithm>
@@ -7,6 +8,7 @@
 #include <cmath>
 #include <cstring>
 #include <font8x8_basic.h>
+#include <fstream>
 #include <stdexcept>
 #include <string>
 
@@ -138,6 +140,22 @@ Image load_image(const std::filesystem::path &path) {
     }
     return image;
 #else
+    // The orientation tag lives in the compressed bytes, so read them before decoding. Stb stays
+    // the decoder; the read only feeds the EXIF parser, and an unreadable file falls through to
+    // stbi_load's usual error path below.
+    std::ifstream file(path, std::ios::binary | std::ios::ate);
+    std::vector<std::uint8_t> encoded;
+    if (file) {
+        const auto file_size = static_cast<std::streamsize>(file.tellg());
+        if (file_size > 0) {
+            file.seekg(0, std::ios::beg);
+            encoded.resize(static_cast<size_t>(file_size));
+            if (!file.read(reinterpret_cast<char *>(encoded.data()), file_size)) {
+                encoded.clear();
+            }
+        }
+    }
+
     int width = 0;
     int height = 0;
     int channels = 0;
@@ -155,6 +173,9 @@ Image load_image(const std::filesystem::path &path) {
         image.bgr[i * 3 + 2] = rgb[i * 3 + 0];
     }
     stbi_image_free(rgb);
+    // Stb ignores the EXIF orientation tag; turn the pixels the way viewers and rfdetr's
+    // predict() do. The OpenCV branch above applies the tag inside cv::imread instead.
+    apply_orientation(image, read_exif_orientation(encoded));
     return image;
 #endif
 }

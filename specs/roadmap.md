@@ -7,6 +7,7 @@ Work this project has committed to, as a phased queue. Phases are ordered so eac
 ## Status
 
 - Release baseline **v0.7.1** (2026-11-08). **Phase 7 in progress**: only the `--display` real-screen and DALI item is open; v0.6.1 shipped with it open by decision. Flow is git-flow: `develop` → `release/vX.Y.Z` → `master`, merged back.
+- **Unreleased on `develop`:** RF-DETR 1.13.0 alignment — ExecuTorch v1.5.1 and EXIF-upright decoding. Verified locally and on an RTX A4000 (driver 580.196.07, TensorRT 11.2.1.2, CUDA 13.4); the regenerated ExecuTorch and TensorRT/GPU artifacts are no longer deferred.
 - **v0.7.1 is released** — aligns export tooling with upstream RF-DETR and repairs experimental LiteRT pose export; native runtime architecture is unchanged. The GPU pipeline was verified on real hardware at this release: both full pipeline builds and the four-combination parity suite pass on an RTX A4000 (TensorRT 11.2.1.2, CUDA 13.4, driver 580.196.07).
 - **v0.7.0 is released** — Phase 8: the exclusive LiteRT CPU backend for detection, pose and instance segmentation, direct `.tflite` export tooling, and a LiteRT CI build job. No change to the default ONNX Runtime path.
 - **v0.6.1 is released** — Phase 7 hardening (enforced clang-tidy, `rfdetr::cli`, `PROFILING`), the Colab GPU gate and the measured CPU profile. No behaviour change.
@@ -182,8 +183,6 @@ Not started, each for a recorded reason. Reopening one is a decision, not a task
 
 | Item | Why deferred |
 |------|--------------|
-| Native runtime verification of regenerated ExecuTorch exports | No native SDK/install prefix available for the RF-DETR alignment; explicitly unverified in v0.7.1 |
-| Runtime verification of regenerated TensorRT/GPU artifacts | No NVIDIA device/toolkit available for the RF-DETR alignment; compile CI passes, runtime/parity/compute-sanitizer remain unverified in v0.7.1 |
 | Batch size > 1 | Every tensor contract fixes batch 1, as the current code does |
 | GPU postprocessing for detection | 300×91 sigmoids and a threshold — not a bottleneck. Moving it costs a kernel launch plus a D2H round trip for no gain |
 | GPU postprocessing for keypoint | Cholesky-to-covariance maths and per-class keypoint mapping are branch-heavy; better on the CPU until profiling says otherwise |

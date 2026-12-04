@@ -30,7 +30,7 @@
 # Keep in sync with versions.env — see scripts/check_version_sync.sh.
 ARG MEDIA_BACKEND=ffmpeg
 ARG DOCKER_BASE_IMAGE=ubuntu:24.04
-ARG EXECUTORCH_VERSION=v1.4.0
+ARG EXECUTORCH_VERSION=v1.5.1
 
 # =============================================================================
 # Build stage
