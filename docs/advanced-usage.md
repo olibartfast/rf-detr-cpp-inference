@@ -40,19 +40,21 @@ prints is specialized to whichever backend it was built with.
 ### ONNX Runtime (default)
 
 The version is `ONNX_RUNTIME_VERSION` in [`versions.env`](../versions.env). The official CPU
-archive is downloaded automatically, selected from the **target** OS and architecture
-(`CMAKE_SYSTEM_NAME` / `CMAKE_SYSTEM_PROCESSOR`) — so cross-compiling picks the target's
-archive rather than the host's:
+NuGet package (`Microsoft.ML.OnnxRuntime`) is downloaded automatically and its runtime directory
+is selected from the **target** OS and architecture (`CMAKE_SYSTEM_NAME` /
+`CMAKE_SYSTEM_PROCESSOR`) — so cross-compiling picks the target's binaries rather than the host's:
 
-| Target | Archive |
-|--------|---------|
-| Linux x86_64 / amd64 | `onnxruntime-linux-x64-<version>.tgz` |
-| Linux aarch64 / arm64 | `onnxruntime-linux-aarch64-<version>.tgz` |
-| Windows x86_64 / amd64 | `onnxruntime-win-x64-<version>.zip` |
-| Windows arm64 | `onnxruntime-win-arm64-<version>.zip` |
+| Target | Package runtime directory |
+|--------|---------------------------|
+| Linux x86_64 / amd64 | `runtimes/linux-x64/native` |
+| Linux aarch64 / arm64 | `runtimes/linux-arm64/native` |
+| Windows x86_64 / amd64 | `runtimes/win-x64/native` |
+| Windows arm64 | `runtimes/win-arm64/native` |
 
-That table lists only the *automatic* downloads. Other targets supply a compatible build
-through `-DONNXRUNTIME_ROOTDIR=<prefix>` or a package manager (`onnxruntime/<version>` for Conan,
+The package is a flat zip, so the resolver aliases `build/native/include` to `include/` and the
+runtime directory above to `lib/`, keeping the same prefix layout a user supplies. That table
+lists only the *automatic* downloads. Other targets supply a compatible build through
+`-DONNXRUNTIME_ROOTDIR=<prefix>` or a package manager (`onnxruntime/<version>` for Conan,
 `onnxruntime` for vcpkg). Loading the dependency catalog does not reject those targets when
 ONNX Runtime is disabled; an enabled backend fails resolution only when no provider can
 supply it.

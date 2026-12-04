@@ -7,10 +7,9 @@ to pass.
 
 - [x] `./scripts/check_version_sync.sh` — all pins agree with `versions.env` (1.13.0, ExecuTorch
       v1.5.1).
-- [x] Default configure and build with `-DWERROR=ON`. **Caveat:** `github.com/microsoft/onnxruntime`
-      has returned 404 since 2026-11-17, so the automatic download cannot work. The build used
-      `-DONNXRUNTIME_ROOTDIR` against an existing 1.28.0 prefix. This is a pre-existing breakage of
-      the download path, not a result of this change.
+- [x] Default configure and build with `-DWERROR=ON`. The automatic download now uses the
+      `Microsoft.ML.OnnxRuntime` NuGet package; the alignment run itself used a local 1.28.0 prefix
+      while `github.com/microsoft/onnxruntime` was returning 404 (since 2026-11-17).
 - [x] `ctest --test-dir build --output-on-failure` — 11/11 (UnitTests + IntegrationTests).
 - [x] OpenCV media backend (`-DUSE_OPENCV=ON`) builds and all 6 EXIF tests pass, including the
       tagged-JPEG round trip.

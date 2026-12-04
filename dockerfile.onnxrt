@@ -92,7 +92,7 @@ RUN GTEST_FLAG=""; \
 # Stage the ONNX Runtime shared libs (fetched at build time) so the runtime
 # stage can copy them.
 RUN mkdir -p /staging/ort && \
-    cp /workspace/build/_deps/onnxruntime-linux-*/lib/libonnxruntime.so* /staging/ort/
+    cp /workspace/build/_deps/onnxruntime-*/lib/libonnxruntime.so* /staging/ort/
 
 # =============================================================================
 # Runtime stage

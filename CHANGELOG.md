@@ -11,6 +11,7 @@ Validation records live in `specs/features/`, not here.
 
 ### Fixed
 - Photos with an EXIF orientation tag are decoded upright instead of rotated or mirrored, including the CUDA and DALI encoded still-image paths.
+- ONNX Runtime is downloaded from the `Microsoft.ML.OnnxRuntime` NuGet package after the upstream GitHub release assets were removed; supplied `ONNXRUNTIME_ROOTDIR` prefixes keep the `include/` + `lib/` layout.
 
 ## [v0.7.1] - 2026-11-08
 
