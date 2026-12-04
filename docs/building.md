@@ -165,8 +165,9 @@ cmake --build build --parallel
 ### Building the ExecuTorch install prefix
 
 `EXECUTORCH_VERSION` in [`versions.env`](../versions.env) is the pinned C++ runtime. The
-pinned `rfdetr[executorch]` extra allows ExecuTorch `>=1.3,<2.0` and does not guarantee that version; `.pte` schema
-compatibility across ExecuTorch versions is not guaranteed.
+pinned `rfdetr[executorch]` extra pins a single ExecuTorch minor and validates one patch release
+inside it; `EXECUTORCH_VERSION` is kept on that release, because `.pte` schema and operator coverage
+are not guaranteed across ExecuTorch releases.
 
 ```bash
 source scripts/versions.sh   # exports EXECUTORCH_VERSION from versions.env
@@ -175,7 +176,8 @@ cd executorch && git submodule update --init --recursive --depth 1
 
 # ExecuTorch runs operator codegen through PYTHON_EXECUTABLE during its own
 # configure, and that code does `import torchgen` — so a bare system python3 is
-# not enough. Only torchgen is used, so the CPU-only torch wheel suffices.
+# not enough. Only torchgen is used, so the CPU-only torch wheel suffices, but
+# keep it on a torch release the pinned ExecuTorch was built against.
 python3 -m venv /tmp/et-venv
 /tmp/et-venv/bin/pip install --index-url https://download.pytorch.org/whl/cpu torch
 /tmp/et-venv/bin/pip install pyyaml setuptools

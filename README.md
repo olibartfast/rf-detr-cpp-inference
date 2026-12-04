@@ -193,7 +193,7 @@ backend is CPU-only as shipped — are in
 | CMake | 3.12+ (3.17+ for the ExecuTorch source fallback) | everything |
 | **ONNX Runtime** | **1.28.0** | default backend — downloaded automatically |
 | **TensorRT** | **11.2.1.2** + CUDA Toolkit **13.3** series | TensorRT backend (CUDA installed manually; its nvJPEG serves `-DUSE_CUDA_PREPROCESS=ON`) |
-| **ExecuTorch** | **v1.4.0** | ExecuTorch backend |
+| **ExecuTorch** | **v1.5.1** | ExecuTorch backend |
 | **LiteRT** | **2.3.0** | Native CPU C API, staged SDK prefix |
 | NVIDIA DALI | 2.2.0 (staged from `nvcr.io/nvidia/tritonserver:26.08-py3`) | `-DUSE_DALI=ON` (alternative GPU preprocessor) |
 | FFmpeg / SDL2 | 5.x+ / 2.x (Conan pins 6.1 / 2.28.5) | default media backend — apt takes whatever the system has |
@@ -205,13 +205,13 @@ backend is CPU-only as shipped — are in
 
 | Package | Pin | Provides |
 |---------|-----|----------|
-| `rfdetr[onnx]` | `==1.12.0` | `.onnx` export, ONNX opset 17 |
-| `rfdetr[executorch]` | `==1.12.0` | `.pte` export — resolves ExecuTorch 1.3.x; revalidate new exports on the pinned v1.4.0 runtime |
-| `rfdetr[litert]` | `==1.12.0` | Direct float32 `.tflite` export through litert-torch |
+| `rfdetr[onnx]` | `==1.13.0` | `.onnx` export, ONNX opset 17 |
+| `rfdetr[executorch]` | `==1.13.0` | `.pte` export — resolves ExecuTorch 1.5.x, matching the pinned v1.5.1 runtime |
+| `rfdetr[litert]` | `==1.13.0` | Direct float32 `.tflite` export through litert-torch |
 | `litert-torch` | `==0.10.0` | Pinned direct converter; pose uses the project Linear reshape adapter |
 | `pydantic` | `==2.11.7` | LiteRT export constraint compatible with the converter's typing-extensions requirement |
 | `backports.strenum` | `==1.2.8` | LiteRT transitive dependency with a declared Python range including the export interpreter |
-| `rfdetr[tensorrt]` | `==1.12.0` | in-process engine builds (`tensorrt` + `polygraphy`) |
+| `rfdetr[tensorrt]` | `==1.13.0` | in-process engine builds (`tensorrt` + `polygraphy`) |
 
 Install the complete LiteRT export environment with
 `python -m pip install -r deploy/requirements-litert.txt`; its Pydantic constraint prevents the
