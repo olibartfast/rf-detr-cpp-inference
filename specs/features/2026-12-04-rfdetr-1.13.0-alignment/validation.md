@@ -160,4 +160,4 @@ detections instead of two portrait ones.
 - [x] `CHANGELOG.md` `[Unreleased]` has the alignment and EXIF bullets.
 - [x] Roadmap Deferred entries that the gate clears are ticked; the status baseline is current.
 - [x] `specs/tech-stack.md` matches the files that own each pin (no literal changed).
-- [ ] Branch merged to `develop` and deleted.
+- [x] Branch merged to `develop` and deleted.
