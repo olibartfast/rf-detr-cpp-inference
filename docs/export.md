@@ -38,6 +38,14 @@ The alignment to [RF-DETR 1.13.0](https://github.com/roboflow/rf-detr/releases/t
 patch) keeps the default ImageNet preprocessing and raw boxes/class-logits/masks/keypoints
 contract. Names, order, shapes, dtypes and opset 17 are unchanged from 1.12.0.
 
+1.13.1 is a training and packaging patch with no exporter change: the `_onnx`, `_executorch` and
+`_litert` exporter sources this project uses are unchanged from 1.13.0, so the exported graph is
+unchanged.
+It raises the `pyDeprecate` requirement to `>=0.12,<0.17` (an existing environment must upgrade,
+not leave 0.9 installed) and adjusts the float16 CoreML graph for Atto, Femto and Pico; CoreML is
+not consumed here. Upstream also notes that `rfdetr_plus` 1.3.1 changes the ONNX graph for those
+three compact models — outside this project's `--model_type` choices (nano through 2xlarge).
+
 - 1.13.0 reads tagged photos **upright** in `predict()`, the dataset readers and export tracing.
   Upstream states that nvJPEG cannot apply the tag, so an oriented image is decoded on the CPU
   instead of being left encoded for the GPU. This project now applies the same turn in its stb
@@ -80,7 +88,8 @@ The 1.12.0 changes below still apply:
   the pinned native runtime rather than extending earlier parity measurements to them.
 - Direct LiteRT export uses pixel-row deformable-attention sampling. The experimental pose
   helper adapts the 1.12.0 early keypoint rejection, retains real keypoint output metadata and
-  applies the existing Linear reshape check. The `_litert` exporter is unchanged in 1.13.0.
+  applies the existing Linear reshape check. The `_litert` exporter is unchanged in 1.13.0 and
+  1.13.1.
   Detection and segmentation use upstream conversion.
 
 New Python inference/streaming APIs, TTA and optional INT8 exports do not add C++ runtime
@@ -409,7 +418,7 @@ litert-torch. Keep its default model resolution or set `--input_size` to a suppo
 Use `--output_name` to override the filename stem. Unlike the ONNX-to-TFLite conversion route,
 this direct export preserves NCHW input and needs no custom ONNX operator kernels.
 
-The [upstream LiteRT contract](https://github.com/roboflow/rf-detr/blob/1.13.0/docs/exports/litert.md)
+The [upstream LiteRT contract](https://github.com/roboflow/rf-detr/blob/1.13.1/docs/exports/litert.md)
 is fixed float32 input `[1,3,H,H]` with the same ImageNet normalization as other backends;
 positional outputs are normalized cxcywh boxes, class logits and optional NQHW mask logits.
 The C++ backend validates these shapes before compilation. Quantized inputs/outputs, GPU/NPU delegates, dynamic shapes and batch sizes above 1 are unsupported.
