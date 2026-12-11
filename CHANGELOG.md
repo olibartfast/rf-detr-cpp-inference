@@ -6,6 +6,7 @@ Validation records live in `specs/features/`, not here.
 ## [Unreleased]
 
 ### Changed
+- Export tooling aligned with [RF-DETR 1.13.1](https://github.com/roboflow/rf-detr/releases/tag/1.13.1), a training/packaging patch with no exporter or tensor-contract change.
 - Export tooling aligned with [RF-DETR 1.13.0](https://github.com/roboflow/rf-detr/releases/tag/1.13.0), including the skipped [1.12.1](https://github.com/roboflow/rf-detr/releases/tag/1.12.1) patch.
 - ExecuTorch runtime updated to v1.5.1, matching the version `rfdetr[executorch]` exports with.
 

@@ -205,13 +205,13 @@ backend is CPU-only as shipped — are in
 
 | Package | Pin | Provides |
 |---------|-----|----------|
-| `rfdetr[onnx]` | `==1.13.0` | `.onnx` export, ONNX opset 17 |
-| `rfdetr[executorch]` | `==1.13.0` | `.pte` export — resolves ExecuTorch 1.5.x, matching the pinned v1.5.1 runtime |
-| `rfdetr[litert]` | `==1.13.0` | Direct float32 `.tflite` export through litert-torch |
+| `rfdetr[onnx]` | `==1.13.1` | `.onnx` export, ONNX opset 17 |
+| `rfdetr[executorch]` | `==1.13.1` | `.pte` export — resolves ExecuTorch 1.5.x, matching the pinned v1.5.1 runtime |
+| `rfdetr[litert]` | `==1.13.1` | Direct float32 `.tflite` export through litert-torch |
 | `litert-torch` | `==0.10.0` | Pinned direct converter; pose uses the project Linear reshape adapter |
 | `pydantic` | `==2.11.7` | LiteRT export constraint compatible with the converter's typing-extensions requirement |
 | `backports.strenum` | `==1.2.8` | LiteRT transitive dependency with a declared Python range including the export interpreter |
-| `rfdetr[tensorrt]` | `==1.13.0` | in-process engine builds (`tensorrt` + `polygraphy`) |
+| `rfdetr[tensorrt]` | `==1.13.1` | in-process engine builds (`tensorrt` + `polygraphy`) |
 
 Install the complete LiteRT export environment with
 `python -m pip install -r deploy/requirements-litert.txt`; its Pydantic constraint prevents the
