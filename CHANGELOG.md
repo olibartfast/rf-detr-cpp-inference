@@ -5,6 +5,16 @@ Validation records live in `specs/features/`, not here.
 
 ## [Unreleased]
 
+## [v0.7.2] - 2026-12-12
+
+### Changed
+- Export tooling aligned with [RF-DETR 1.13.1](https://github.com/roboflow/rf-detr/releases/tag/1.13.1), including [1.13.0](https://github.com/roboflow/rf-detr/releases/tag/1.13.0) and the skipped [1.12.1](https://github.com/roboflow/rf-detr/releases/tag/1.12.1) patch.
+- ExecuTorch runtime updated to v1.5.1, matching the version `rfdetr[executorch]` exports with.
+
+### Fixed
+- Photos with an EXIF orientation tag are decoded upright instead of rotated or mirrored, including the CUDA and DALI encoded still-image paths.
+- ONNX Runtime is downloaded from the `Microsoft.ML.OnnxRuntime` NuGet package after the upstream GitHub release assets were removed; supplied `ONNXRUNTIME_ROOTDIR` prefixes keep the `include/` + `lib/` layout.
+
 ## [v0.7.1] - 2026-11-08
 
 ### Added
@@ -148,7 +158,8 @@ Validation records live in `specs/features/`, not here.
 ## [v0.1.0] - 2026-02-14
 - Initial release.
 
-[Unreleased]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.7.1...develop
+[Unreleased]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.7.2...develop
+[v0.7.2]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.7.1...v0.7.2
 [v0.7.1]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.7.0...v0.7.1
 [v0.7.0]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.6.1...v0.7.0
 [v0.6.1]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.6.0...v0.6.1

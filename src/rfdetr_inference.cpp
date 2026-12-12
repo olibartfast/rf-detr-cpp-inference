@@ -1,5 +1,6 @@
 #include "rfdetr_inference.hpp"
 
+#include "exif_orientation.hpp"
 #include "processing_utils.hpp"
 
 #include <algorithm>
@@ -723,7 +724,12 @@ void RFDETRInference::run_gpu_image(const std::filesystem::path &image_path, int
     // The header decides, not the extension: a JPEG nvJPEG can turn into BGR is
     // decoded on the device, so only the compressed bytes cross the bus. The
     // image size comes from the same header read.
-    if (jpeg_decoder_->probe(encoded_bytes_)) {
+    //
+    // nvJPEG cannot apply an EXIF orientation tag, so an oriented still takes the
+    // host fallback below; it decodes and turns upright before the single upload.
+    // This mirrors rfdetr's predict(), which never leaves a tagged photo encoded
+    // for the GPU.
+    if (rfdetr::media::read_exif_orientation(encoded_bytes_) == 1 && jpeg_decoder_->probe(encoded_bytes_)) {
         const auto decoded = jpeg_decoder_->decode(encoded_bytes_, frame_device_, stream);
         orig_h = decoded.height;
         orig_w = decoded.width;
@@ -768,6 +774,14 @@ void RFDETRInference::run_gpu_image(const std::filesystem::path &image_path, int
     encoded_bytes_.resize(size);
     if (!file.read(reinterpret_cast<char *>(encoded_bytes_.data()), static_cast<std::streamsize>(size))) {
         throw std::runtime_error("Failed to read image bytes: " + image_path.string());
+    }
+
+    // DALI's encoded pipeline cannot apply an EXIF orientation tag. The still is already
+    // decoded upright by load_image() above, so hand it to the frame pipeline instead of
+    // the compressed bytes. rfdetr's predict() takes the same host decode for tagged photos.
+    if (rfdetr::media::read_exif_orientation(encoded_bytes_) != 1) {
+        run_gpu_frame(probe);
+        return;
     }
 
     const auto res = static_cast<size_t>(config_.resolution);

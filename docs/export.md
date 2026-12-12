@@ -33,10 +33,48 @@ Follow the procedure listed at https://rfdetr.roboflow.com/learn/deploy/
 
 ### Upstream export changes
 
-The alignment to [RF-DETR 1.12.0](https://github.com/roboflow/rf-detr/releases/tag/1.12.0)
-keeps the default ImageNet preprocessing and raw boxes/class-logits/masks/keypoints contract.
-The final segmentation masks are unchanged; auxiliary evaluation masks are no longer returned
-unless requested. Python's opt-in antialiased resize does not change this application's defaults.
+The alignment to [RF-DETR 1.13.0](https://github.com/roboflow/rf-detr/releases/tag/1.13.0)
+(which also folds in the skipped [1.12.1](https://github.com/roboflow/rf-detr/releases/tag/1.12.1)
+patch) keeps the default ImageNet preprocessing and raw boxes/class-logits/masks/keypoints
+contract. Names, order, shapes, dtypes and opset 17 are unchanged from 1.12.0.
+
+1.13.1 is a training and packaging patch with no exporter change: the `_onnx`, `_executorch` and
+`_litert` exporter sources this project uses are unchanged from 1.13.0, so the exported graph is
+unchanged.
+It raises the `pyDeprecate` requirement to `>=0.12,<0.17` (an existing environment must upgrade,
+not leave 0.9 installed) and adjusts the float16 CoreML graph for Atto, Femto and Pico; CoreML is
+not consumed here. Upstream also notes that `rfdetr_plus` 1.3.1 changes the ONNX graph for those
+three compact models — outside this project's `--model_type` choices (nano through 2xlarge).
+
+- 1.13.0 reads tagged photos **upright** in `predict()`, the dataset readers and export tracing.
+  Upstream states that nvJPEG cannot apply the tag, so an oriented image is decoded on the CPU
+  instead of being left encoded for the GPU. This project now applies the same turn in its stb
+  decoder and takes the same CPU fallback on the CUDA and DALI encoded paths; see
+  [Preprocessing parity](#preprocessing-parity).
+- 1.13.0 moves the `[executorch]` extra to a newer ExecuTorch minor with a matching torch
+  range. `EXECUTORCH_VERSION` moves to the release upstream validates, so the exporter and the
+  C++ runtime now share one version. That release adds PTE schema and extended-header checks;
+  do not mix a `.pte` with a runtime from a different ExecuTorch release.
+- 1.13.0 adds `backend="tensorrt"` to ExecuTorch export: a `.pte` carrying a Torch-TensorRT
+  engine, built with `rfdetr[executorch-tensorrt]`. This project's C++ backend links only the
+  XNNPACK/portable delegate, so that artifact cannot run here; use `format="tensorrt"` for a
+  native TensorRT engine or `backend="xnnpack"` for a portable `.pte`.
+- 1.13.0 adds test-time augmentation (`predict(tta=...)`) and an ExecuTorch TensorRT backend.
+  TTA fuses several views around the model; the exported graph and this project's single-view
+  path are unchanged. Neither adds a C++ runtime feature.
+- 1.13.0 drops `transformers` from the core install. Released models build, export and predict
+  without it; this project's `deploy/` scripts never imported it. `pillow>=11.0` is now a core
+  requirement and comes in with `rfdetr[onnx]`.
+- 1.13.0 moves the model-weight cache to `$XDG_CACHE_HOME/roboflow/models` (default
+  `~/.cache/roboflow/models`), keeping an existing `~/.roboflow/models` until the new directory
+  exists. `RF_HOME` still pins an exact directory. Nothing in this project reads the cache path.
+- 1.12.1 is a drop-in patch: it touches only `_prediction/core.py` (fixed-batch batching, NaN and
+  `TrainConfig` validation, a lighter segmentation mask copy). No export or postprocess change.
+- 1.13.0 widens half-precision boxes before `cxcywh→xyxy` in `PostProcess` and the Python ONNX
+  decoder, so a narrow FP16 box no longer collapses to zero width. This project decodes FP32 and
+  requires float32 TensorRT engine I/O, so the change does not reach the C++ postprocessors.
+
+The 1.12.0 changes below still apply:
 
 - ONNX export no longer runs the old optimizer/simplifier. The `[onnx]` extra no longer installs
   `onnxsim`, `polygraphy` or `onnx_graphsurgeon`; use `[tensorrt]` for Python engine export and
@@ -49,12 +87,14 @@ unless requested. Python's opt-in antialiased resize does not change this applic
   change delegate coverage and required runtime operators, so verify new `.pte` files against
   the pinned native runtime rather than extending earlier parity measurements to them.
 - Direct LiteRT export uses pixel-row deformable-attention sampling. The experimental pose
-  helper adapts the new early keypoint rejection, retains real keypoint output metadata and
-  applies the existing Linear reshape check. Detection and segmentation use upstream conversion.
+  helper adapts the 1.12.0 early keypoint rejection, retains real keypoint output metadata and
+  applies the existing Linear reshape check. The `_litert` exporter is unchanged in 1.13.0 and
+  1.13.1.
+  Detection and segmentation use upstream conversion.
 
-New Python inference/streaming APIs and optional INT8 exports do not add C++ runtime features.
-Compatibility of regenerated models must be established by the alignment's real-model checks;
-see [the validation record](../specs/features/2026-11-07-rfdetr-1.12.0/validation.md).
+New Python inference/streaming APIs, TTA and optional INT8 exports do not add C++ runtime
+features. Compatibility of regenerated models must be established by the alignment's real-model
+checks; see [the validation record](../specs/features/2026-12-04-rfdetr-1.13.0-alignment/validation.md).
 
 ## Setup Virtual Environment
 
@@ -88,6 +128,25 @@ This project's C++ preprocessing (`media.cpp::preprocess_bgr_image`) uses exactl
 `src = (dst + 0.5) * scale - 0.5`, clamped into the source extent, with a plain 2×2 bilinear tap and
 no area averaging. Segmentation mask upsampling (`resize_threshold_mask`, and the CUDA kernel behind
 `--gpu-postprocess`) uses the same formula.
+
+### Image orientation
+
+Since 1.13.0 upstream turns a photo upright for its EXIF orientation before resizing, in
+`predict()`, the dataset readers and export tracing. The tag is metadata, not pixels, so every
+decoder has to apply it itself. This project now does the same:
+
+- The stb decoder (`load_image`, the default media backend) parses the JPEG APP1 / PNG `eXIf`
+  TIFF block and applies the corresponding transpose to the decoded BGR buffer.
+- The OpenCV backend already applies the tag in `cv::imread`; it is left alone rather than turned
+  twice.
+- The CUDA nvJPEG and DALI encoded still-image paths cannot apply the tag. When it is present they
+  take the same CPU decode-and-upload fallback upstream documents for nvJPEG. The DALI fallback
+  feeds the already-decoded frame through `preprocess_frame_*.dali`.
+- Video frames carry no EXIF; the video path is unchanged.
+
+XMP-only orientation and PNG `Raw profile type exif` are not read. Pillow applies those too, so a
+file that stores orientation only in XMP can still display upright in Python and rotated here; the
+ordinary EXIF block — what cameras actually write — is covered.
 
 Writing the convention down exposed one divergence, fixed in this release: the C++ clamped the
 derived *sample index* rather than the *source coordinate*, so output pixels mapping before the first
@@ -220,13 +279,16 @@ pip show executorch   # confirm the runtime version it resolved
 `rfdetr-medium_xnnpack.pte` for the default delegate.
 
 > [!IMPORTANT]
-> The exporter and the C++ runtime are different ExecuTorch versions. Since rfdetr 1.11.2 the
-> extra caps ExecuTorch at `>=1.3,<1.4`, so it exports with **1.3.x**. Upstream gives two reasons:
-> 1.4.x needs `torch>=2.13`, and the 1.5.0 Python runtime fails every `Method.execute`. Do not force
-> `executorch==${EXECUTORCH_VERSION#v}` into the venv, because that conflicts with the cap. The C++
-> runtime stays at `EXECUTORCH_VERSION` in `versions.env`. A `.pte` exported with 1.3.1 loads and
-> runs on it, with results matching the ONNX export to 1e-6 (verified with rfdetr 1.11.2, see
-> [the alignment record](../specs/features/2026-10-06-rfdetr-1.11.2-alignment/validation.md)).
+> Since rfdetr 1.13.0 the `[executorch]` extra pins one ExecuTorch minor and a matching torch
+> range. `EXECUTORCH_VERSION` in [`versions.env`](../versions.env) is kept on the release
+> upstream validates, so the exporter and the C++ runtime finally share one version. Install that
+> exact version into the venv (`executorch==${EXECUTORCH_VERSION#v}`) rather than relying on the
+> range.
+>
+> That ExecuTorch release adds PTE schema and extended-header checks, so a `.pte` from one
+> release may not load on a runtime from another. Re-export after any pin change and run the
+> alignment's native check. Results matched the ONNX export to 1e-6 on earlier releases; see
+> [the 1.11.2 record](../specs/features/2026-10-06-rfdetr-1.11.2-alignment/validation.md).
 > Run the export with the venv activated: ExecuTorch calls the `flatc` binary installed in the
 > venv's `bin/`, and fails with `No such file or directory: 'flatc'` when that is not on `PATH`.
 
@@ -316,6 +378,12 @@ E executorch:method.cpp:1125] There are 6 instructions don't have corresponding 
 Error: ExecuTorch forward() failed with error code 20
 ```
 
+Re-run for 1.13.0 with the runtime and exporter on the same ExecuTorch release
+(`EXECUTORCH_VERSION`, optimized kernels, XNNPACK, detection Nano at 384): the `.pte` and the ONNX
+export of the same weights produce the same 3 detections, boxes equal to every printed digit and
+scores differing by at most 1e-6 (`dog` 0.940137 vs 0.940138). The earlier cross-version split is
+gone.
+
 ---
 
 ## LiteRT Model Export
@@ -350,7 +418,7 @@ litert-torch. Keep its default model resolution or set `--input_size` to a suppo
 Use `--output_name` to override the filename stem. Unlike the ONNX-to-TFLite conversion route,
 this direct export preserves NCHW input and needs no custom ONNX operator kernels.
 
-The [upstream LiteRT contract](https://github.com/roboflow/rf-detr/blob/1.12.0/docs/exports/litert.md)
+The [upstream LiteRT contract](https://github.com/roboflow/rf-detr/blob/1.13.1/docs/exports/litert.md)
 is fixed float32 input `[1,3,H,H]` with the same ImageNet normalization as other backends;
 positional outputs are normalized cxcywh boxes, class logits and optional NQHW mask logits.
 The C++ backend validates these shapes before compilation. Quantized inputs/outputs, GPU/NPU delegates, dynamic shapes and batch sizes above 1 are unsupported.

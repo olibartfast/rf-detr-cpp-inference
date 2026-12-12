@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.12)
-project(rfdetr_inference VERSION 0.7.1 LANGUAGES CXX C)
+project(rfdetr_inference VERSION 0.7.2 LANGUAGES CXX C)
 
 # Set C++ standard to C++20
 set(CMAKE_CXX_STANDARD 20)
@@ -264,6 +264,7 @@ set(RFDETR_SOURCES
     "${SOURCE_DIR}/rfdetr_inference.cpp"
     "${SOURCE_DIR}/processing_utils.cpp"
     "${SOURCE_DIR}/media.cpp"
+    "${SOURCE_DIR}/exif_orientation.cpp"
     "${SOURCE_DIR}/video_reader.cpp"
     "${SOURCE_DIR}/video_writer.cpp"
     "${SOURCE_DIR}/display.cpp"
@@ -455,7 +456,7 @@ endif()
 
 # --- Unit Tests ---
 set(UNIT_TEST_SOURCES "${TEST_DIR}/unit/test_rfdetr_inference.cpp" "${TEST_DIR}/unit/test_cli_options.cpp"
-    "${TEST_DIR}/unit/test_litert_contract.cpp")
+    "${TEST_DIR}/unit/test_litert_contract.cpp" "${TEST_DIR}/unit/test_exif_orientation.cpp")
 if(USE_CUDA_POSTPROCESS)
     # The GPU parity gate needs no model and no DALI: it feeds synthetic tensors
     # to a mock backend that serves them from both host and device memory. Every
