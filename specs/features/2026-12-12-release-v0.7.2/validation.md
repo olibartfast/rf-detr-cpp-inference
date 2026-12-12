@@ -26,15 +26,17 @@ is the 1.13.0 pass on an RTX A4000 (driver 580.196.07, TensorRT 11.2.1.2, CUDA 1
 
 - [x] `release/v0.7.2` merged to `master`, tagged `v0.7.2`, merged back to `develop`, branch deleted.
 - [x] `master`, `develop` and the tag pushed after maintainer approval.
-- [x] The tag was re-cut before any GitHub release existed, to carry the consolidated changelog:
-      final annotated tag `v0.7.2` `4a1c129` -> `5a323d1`; `master` at `5a323d1`; `develop` at
-      `0182a4e`. The superseded refs (`d844526` -> `f996c6e` and the branch heads carrying the
-      duplicate bullets) were replaced with `--force-with-lease`.
-- [x] CI on the final refs, all green: `develop` `0182a4e` — Build & Test 48910529158, GPU Backend
-      Compile 48910529289, C++ Lint & Build 48910529212; `master` `5a323d1` — 48910529091,
-      48910529143, 48910529016; tag `v0.7.2` — C++ Lint & Build 48910529136.
+- [x] The tag was re-cut twice before any GitHub release existed: first for the consolidated
+      changelog, then at the maintainer's request to fold in the LiteRT Docker image. Final
+      annotated tag `v0.7.2` `6c10538` -> `e34a9ba`; `master` at `e34a9ba`; `develop` at
+      `539eeb5`. The superseded refs (`d844526` -> `f996c6e`, then `4a1c129` -> `5a323d1`) were
+      replaced with `--force-with-lease`.
+- [x] CI on the final refs, all green: `develop` `539eeb5` — Build & Test 48911459404, GPU Backend
+      Compile 48911459433 (first attempt hit the runner's `packages.microsoft.com` 403; the rerun
+      passed), C++ Lint & Build 48911459385; `master` `e34a9ba` — 48911459353, 48911459359,
+      48911459308; tag `v0.7.2` — C++ Lint & Build 48911464961.
 - [x] Fresh clone of the final tag configured, built and passed 11/11 CTest under the default ONNX
-      Runtime backend; its `CHANGELOG.md` carries the single consolidated 1.13.1 bullet.
+      Runtime backend; it contains `dockerfile.litert` and the changelog entry under `[v0.7.2]`.
 - [ ] GitHub release — not published; the maintainer has not asked for one.
 
 ## Definition of done
