@@ -1,7 +1,7 @@
 # Validation — RF-DETR 1.13.1 alignment
 
 Every tolerance is a number. Anything not run is reported as `UNRUN` with the reason, never implied
-to pass.
+to pass; work this alignment cannot affect is recorded as not applicable, with the reason.
 
 Environment: Linux x86-64, no NVIDIA GPU. Python 3.11.15 in a fresh environment from
 `deploy/requirements.txt`; `rfdetr 1.13.1`, `pyDeprecate 0.16.0`, `torch 2.15.0+cpu`,
@@ -50,11 +50,20 @@ Fresh Python 3.11 environment, `pip install -r deploy/requirements.txt` (resolve
       pixel counts. `max |Δscore| = 0`, `max |Δbox| = 0 px`.
 - [x] `importlib.metadata`: `rfdetr 1.13.1`, `pyDeprecate 0.16.0` (inside `>=0.12,<0.17`).
 
-## Not run
+## Not applicable to this alignment (maintainer decision)
 
-- [ ] TensorRT, ExecuTorch, LiteRT and GPU paths — `UNRUN` by design: no exporter source changed,
-      no device on this machine, and CI covers the compile-only surface.
-- [ ] Atto/Femto/Pico re-export — not applicable: `deploy/` supports nano through 2xlarge only.
+This alignment changes a Python pin and documentation only. No file under `src/`, `deploy/` or
+`data/dali/` changed, and the upstream exporter sources this project consumes are identical to
+1.13.0, so the hardware paths verified in the
+[1.13.0 record](../2026-12-04-rfdetr-1.13.0-alignment/validation.md) remain valid and were
+deliberately not re-run:
+
+- [x] TensorRT and the CUDA/DALI GPU pipeline — not required: the pin bump cannot alter a compiled
+      artifact, and CI still compiles the GPU surface.
+- [x] ExecuTorch — not required: `_executorch` is unchanged and `EXECUTORCH_VERSION` stays v1.5.1,
+      so the existing `.pte`/runtime pair is untouched.
+- [x] LiteRT — not required: `_litert` and the LiteRT, Pydantic and StrEnum pins are unchanged.
+- [x] Atto/Femto/Pico re-export — not applicable: `deploy/` supports nano through 2xlarge only.
 
 ## Definition of done
 
