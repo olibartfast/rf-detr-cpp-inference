@@ -60,7 +60,7 @@ NVIDIA's name for standard TensorRT from 11.x, under the same license).
 - **TensorRT** implies the CUDA Toolkit series `CUDA_VERSION` pins, which must be installed manually. The backend supports TensorRT 11 only (`NV_TENSORRT_MAJOR < 11` is a compile error, `TENSORRT_VERSION < 11` a configure error). TensorRT 11 is strongly typed only: an `.onnx` build takes the model's own precision (FP16 needs a converted ONNX). Engine I/O must be float32.
 - **ExecuTorch** requires a prefix built with `EXECUTORCH_BUILD_KERNELS_OPTIMIZED=ON` (it defaults `OFF`): `.pte` files from rfdetr 1.9.1+ call `aten::linear.out`, registered only by `optimized_native_cpu_ops_lib`. The linked delegate must match the one baked into the `.pte`.
 
-- **LiteRT** uses the native C API with CPU acceleration and a supplied `LITERT_ROOTDIR` SDK prefix. `scripts/fetch_litert.sh` stages official release headers and the matching ai-edge-litert wheel’s native library on Linux. Direct RF-DETR LiteRT export is fixed NCHW float32, batch 1; detection, pose and segmentation. Python is for staging/export, never inference. No automatic source build or Dockerfile.
+- **LiteRT** uses the native C API with CPU acceleration and a supplied `LITERT_ROOTDIR` SDK prefix. `scripts/fetch_litert.sh` stages official release headers and the matching ai-edge-litert wheel’s native library on Linux. Direct RF-DETR LiteRT export is fixed NCHW float32, batch 1; detection, pose and segmentation. Python is for staging/export, never inference. No automatic source build; `dockerfile.litert` builds the CPU image against the staged prefix.
 
 ## Media and GPU stack
 

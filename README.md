@@ -268,7 +268,7 @@ TensorRT + CUDA preprocessing + CUDA postprocessing, and `gpu-pipeline-dali` for
 | **[docs/export.md](docs/export.md)** | Exporting `.onnx` / `.engine` / `.pte` models from `rfdetr` |
 | **[docs/architecture.md](docs/architecture.md)** | GPU pipeline, video ring buffer, model output shapes, processing stages |
 | **[docs/development.md](docs/development.md)** | Formatting, static analysis, sanitizers, Valgrind, tests, benchmarks |
-| **[docs/docker.md](docs/docker.md)** | The three backend Dockerfiles and their image matrix |
+| **[docs/docker.md](docs/docker.md)** | The four backend Dockerfiles and their image matrix |
 | **[docs/glossary.md](docs/glossary.md)** | Terms used across the codebase |
 | **[docs/package-manager-architecture.md](docs/package-manager-architecture.md)** | How `find_dependency_unified` resolves each dependency |
 

@@ -2,7 +2,7 @@
 # scripts/check_version_sync.sh — guards the pins that cannot read versions.env.
 #
 # CMake and the shell scripts consume versions.env directly (cmake/versions.cmake,
-# scripts/versions.sh). Five formats cannot: the three backend Dockerfiles' ARG
+# scripts/versions.sh). Five formats cannot: the four backend Dockerfiles' ARG
 # defaults must be literals, conanfile.txt, deploy/requirements.txt and the
 # argparse defaults in deploy/export_*.py are plain data files with no include
 # mechanism, and the README's version tables are the one place prose states pins
@@ -71,7 +71,7 @@ expect_all "CUDA_ARCHITECTURES" "${CUDA_ARCHITECTURES}" \
     dockerfile.trt
 expect_all "DOCKER_BASE_IMAGE" "${DOCKER_BASE_IMAGE}" \
     "^ARG DOCKER_BASE_IMAGE=$(lit "${DOCKER_BASE_IMAGE}")$" \
-    dockerfile.onnxrt dockerfile.executorch dockerfile.trt
+    dockerfile.onnxrt dockerfile.executorch dockerfile.litert dockerfile.trt
 
 # --- Conan recipe references --------------------------------------------------
 expect conanfile.txt "FFMPEG_VERSION" "${FFMPEG_VERSION}" "^ffmpeg/$(lit "${FFMPEG_VERSION}")$"

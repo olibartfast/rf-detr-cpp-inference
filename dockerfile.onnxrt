@@ -1,7 +1,8 @@
 # ONNX Runtime backend Dockerfile for RF-DETR C++ Inference.
 #
-# One of three backend Dockerfiles (dockerfile.onnxrt, dockerfile.executorch,
-# dockerfile.trt); the backend is chosen by which file you pass to `-f`. This one
+# One of four backend Dockerfiles (dockerfile.onnxrt, dockerfile.executorch,
+# dockerfile.litert, dockerfile.trt); the backend is chosen by which file you
+# pass to `-f`. This one
 # builds the CPU-only ONNX Runtime backend, in either media flavour:
 #
 #   MEDIA_BACKEND   Image

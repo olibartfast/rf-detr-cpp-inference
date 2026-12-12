@@ -1,6 +1,6 @@
 # Docker
 
-Three backend Dockerfiles build the **inference-backend × media-backend** image matrix. The
+Four backend Dockerfiles build the **inference-backend × media-backend** image matrix. The
 backend is chosen by which file you pass to `-f`; there is no bare `Dockerfile`, so a build
 never silently defaults to a backend.
 
@@ -14,6 +14,8 @@ never silently defaults to a backend.
 | `dockerfile.onnxrt` | ONNX Runtime (CPU) | `opencv`        | ONNX Runtime + OpenCV |
 | `dockerfile.executorch` | ExecuTorch (CPU, `.pte`) | `ffmpeg` (default) | ExecuTorch + FFmpeg/SDL2/stb |
 | `dockerfile.executorch` | ExecuTorch (CPU, `.pte`) | `opencv`        | ExecuTorch + OpenCV |
+| `dockerfile.litert` | LiteRT (CPU, `.tflite`) | `ffmpeg` (default) | LiteRT + FFmpeg/SDL2/stb |
+| `dockerfile.litert` | LiteRT (CPU, `.tflite`) | `opencv`        | LiteRT + OpenCV |
 | `dockerfile.trt` | TensorRT (GPU) | `ffmpeg` (default) | TensorRT + FFmpeg/SDL2/stb |
 | `dockerfile.trt` | TensorRT (GPU) | `opencv`        | TensorRT + OpenCV |
 
@@ -42,7 +44,7 @@ segmentation postprocessing onto the TensorRT backend — see the file's header 
 > upstream `extension_evalue_util` install fix automatically. ExecuTorch links
 > statically, so the runtime image ships no extra shared libraries and needs no GPU.
 
-Build all six variants:
+Build all eight variants:
 
 ```bash
 # ONNX Runtime (CPU) — FFmpeg/SDL2/stb media backend (default)
@@ -57,6 +59,10 @@ docker build -f dockerfile.trt -t rfdetr-trt-opencv --build-arg MEDIA_BACKEND=op
 docker build -f dockerfile.executorch -t rfdetr-et-ffmpeg .
 # ExecuTorch (CPU) — OpenCV media backend
 docker build -f dockerfile.executorch -t rfdetr-et-opencv --build-arg MEDIA_BACKEND=opencv .
+# LiteRT (CPU) — FFmpeg/SDL2/stb media backend
+docker build -f dockerfile.litert -t rfdetr-litert-ffmpeg .
+# LiteRT (CPU) — OpenCV media backend
+docker build -f dockerfile.litert -t rfdetr-litert-opencv --build-arg MEDIA_BACKEND=opencv .
 # TensorRT + GPU pipeline (CUDA preprocessing + CUDA postprocessing)
 docker build -f dockerfile.trt -t rfdetr-trt-gpu --build-arg GPU_PIPELINE=on .
 # TensorRT + GPU pipeline with DALI as the preprocessor
@@ -78,13 +84,17 @@ docker run --gpus all -v $(pwd)/data:/data -v $(pwd)/exports:/exports rfdetr-trt
 docker run -v $(pwd)/data:/data -v $(pwd)/exports:/exports rfdetr-et-ffmpeg \
   /exports/model.pte /data/dog.jpg /data/coco-labels-91.txt
 
+# LiteRT — CPU only, use a .tflite model from deploy/export_litert.py
+docker run -v $(pwd)/data:/data -v $(pwd)/exports:/exports rfdetr-litert-ffmpeg \
+  /exports/model.tflite /data/dog.jpg /data/coco-labels-91.txt
+
 # TensorRT + GPU pipeline
 docker run --gpus all -v $(pwd)/data:/data -v $(pwd)/exports:/exports rfdetr-trt-gpu \
   /exports/model.engine /data/dog.jpg /data/coco-labels-91.txt \
   --gpu-preprocess --gpu-postprocess --segmentation
 ```
 
-> The ONNX Runtime and ExecuTorch images are multi-stage and slim (Ubuntu 24.04 runtime). The
+> The ONNX Runtime, ExecuTorch and LiteRT images are multi-stage and slim (Ubuntu 24.04 runtime). The
 > TensorRT images use the `nvcr.io/nvidia/tensorrt:<NGC_CONTAINER_TAG>-py3` base for the bundled
 > CUDA/TensorRT runtime, and pull the DALI staging image only when `GPU_PIPELINE=dali|dali-on`.
 >
@@ -95,18 +105,20 @@ docker run --gpus all -v $(pwd)/data:/data -v $(pwd)/exports:/exports rfdetr-trt
 
 ### Network access during the build
 
-All three images need outbound HTTPS at build time. GTest (and, when enabled, Google
+All four images need outbound HTTPS at build time. GTest (and, when enabled, Google
 Benchmark) is resolved via `FetchContent`, which `git clone`s
 `github.com/google/googletest.git` at configure time, unconditionally and in every backend.
 `dockerfile.onnxrt` additionally downloads the ONNX Runtime archive from the GitHub
 release; `dockerfile.executorch` additionally clones `github.com/pytorch/executorch.git`
-and installs the CPU `torch` wheel from PyPI. A build where these are blocked fails with
+and installs the CPU `torch` wheel from PyPI; `dockerfile.litert` installs the pinned
+`ai-edge-litert` wheel from PyPI and downloads the LiteRT SDK archive from its GitHub
+release. A build where these are blocked fails with
 `fatal: could not read Username for 'https://github.com'` (git cannot prompt without a TTY).
 
 `dockerfile.trt` has **exactly one** GitHub dependency: the gtest clone — TensorRT comes
 from the NGC base image (shimmed, not downloaded), nvJPEG with its CUDA toolkit, DALI (`dali|dali-on`
 only) from the staged Triton image, and
-stb/font8x8 are vendored in-tree. To build it — or any of the three past the gtest clone —
+stb/font8x8 are vendored in-tree. To build it — or any of the four past the gtest clone —
 without GitHub access, pre-seed the googletest source at `third_party/googletest/`
 (gitignored; the Dockerfiles detect it and pass `FETCHCONTENT_SOURCE_DIR_GTEST` so
 configure skips the clone):
