@@ -5,10 +5,10 @@ Validation records live in `specs/features/`, not here.
 
 ## [Unreleased]
 
+## [v0.7.2] - 2026-12-12
+
 ### Added
 - `dockerfile.litert` builds the CPU LiteRT backend with FFmpeg or OpenCV media.
-
-## [v0.7.2] - 2026-12-12
 
 ### Changed
 - Export tooling aligned with [RF-DETR 1.13.1](https://github.com/roboflow/rf-detr/releases/tag/1.13.1), including [1.13.0](https://github.com/roboflow/rf-detr/releases/tag/1.13.0) and the skipped [1.12.1](https://github.com/roboflow/rf-detr/releases/tag/1.12.1) patch.
