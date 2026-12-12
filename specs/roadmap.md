@@ -7,8 +7,7 @@ Work this project has committed to, as a phased queue. Phases are ordered so eac
 ## Status
 
 - Release baseline **v0.7.2** (2026-12-12). **Phase 7 in progress**: only the `--display` real-screen and DALI item is open; v0.6.1 shipped with it open by decision. Flow is git-flow: `develop` → `release/vX.Y.Z` → `master`, merged back.
-- **Unreleased on `develop`:** LiteRT Docker image (`dockerfile.litert`, FFmpeg/OpenCV media backends). No runtime or pin change.
-- **v0.7.2 is released** — RF-DETR 1.13.1 export-tooling alignment, a pin-only patch over 1.13.0 with no C++ or tensor-contract change. The 1.13.0 work (ExecuTorch v1.5.1, EXIF-upright decoding) remains the last hardware-verified GPU change: RTX A4000, driver 580.196.07, TensorRT 11.2.1.2, CUDA 13.4.
+- **v0.7.2 is released** — RF-DETR 1.13.1 export-tooling alignment (a pin-only patch over 1.13.0) plus the LiteRT Docker image (`dockerfile.litert`); no C++ runtime or tensor-contract change. The 1.13.0 work (ExecuTorch v1.5.1, EXIF-upright decoding) remains the last hardware-verified GPU change: RTX A4000, driver 580.196.07, TensorRT 11.2.1.2, CUDA 13.4.
 - **v0.7.1 is released** — aligns export tooling with upstream RF-DETR and repairs experimental LiteRT pose export; native runtime architecture is unchanged. The GPU pipeline was verified on real hardware at this release: both full pipeline builds and the four-combination parity suite pass on an RTX A4000 (TensorRT 11.2.1.2, CUDA 13.4, driver 580.196.07).
 - **v0.7.0 is released** — Phase 8: the exclusive LiteRT CPU backend for detection, pose and instance segmentation, direct `.tflite` export tooling, and a LiteRT CI build job. No change to the default ONNX Runtime path.
 - **v0.6.1 is released** — Phase 7 hardening (enforced clang-tidy, `rfdetr::cli`, `PROFILING`), the Colab GPU gate and the measured CPU profile. No behaviour change.

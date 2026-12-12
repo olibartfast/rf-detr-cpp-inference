@@ -56,4 +56,4 @@ Environment: Docker 29.4.3 on Linux x86-64; no GPU. `rfdetr[litert] 1.13.1`, `li
 
 - [x] `CHANGELOG.md` `[Unreleased]` has the `Added` entry.
 - [x] `docs/docker.md` build commands match the actual `docker build` invocations.
-- [ ] Branch merged to `develop` and deleted.
+- [x] Branch merged to `develop` and deleted; folded into v0.7.2.
