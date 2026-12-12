@@ -37,7 +37,8 @@ is the 1.13.0 pass on an RTX A4000 (driver 580.196.07, TensorRT 11.2.1.2, CUDA 1
       48911459308; tag `v0.7.2` — C++ Lint & Build 48911464961.
 - [x] Fresh clone of the final tag configured, built and passed 11/11 CTest under the default ONNX
       Runtime backend; it contains `dockerfile.litert` and the changelog entry under `[v0.7.2]`.
-- [ ] GitHub release — not published; the maintainer has not asked for one.
+- [x] [v0.7.2 published](https://github.com/olibartfast/rf-detr-cpp-inference/releases/tag/v0.7.2)
+      after the tag's CI was green.
 
 ## Definition of done
 
