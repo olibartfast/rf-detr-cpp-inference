@@ -127,7 +127,7 @@ runs inside the backend. Quantized I/O, GPU/NPU delegates, NHWC and custom ONNX
 conversion operators are unsupported. Shared CPU preprocessing/postprocessing remain in use.
 LiteRT requires no CUDA installation and cannot enable the TensorRT GPU pipeline flags.
 The staging helper supports Linux wheel targets; other platforms need a supplied SDK and are unverified.
-There is no dedicated LiteRT Dockerfile.
+The `dockerfile.litert` image stages the same SDK and builds the CPU backend; see [Docker](docker.md).
 The experimental pose export helper adapts upstream's early keypoint refusal while preserving
 keypoint metadata, pixel-row sampling and the Linear reshape parity check. New exports require
 runtime validation; see [LiteRT export](export.md#litert-model-export).

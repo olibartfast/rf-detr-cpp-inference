@@ -3,7 +3,7 @@
 set -euo pipefail
 
 repo_root="${DOCKERFILE_PARITY_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
-files=(dockerfile.onnxrt dockerfile.executorch dockerfile.trt)
+files=(dockerfile.onnxrt dockerfile.executorch dockerfile.litert dockerfile.trt)
 
 declare -A blocks_by_file=()
 declare -A body_by_key=()
@@ -99,5 +99,5 @@ if (( failures > 0 )); then
     exit 1
 fi
 
-printf '  ok       %d shared blocks agree across all three files\n' \
-    "$(printf '%s' "${reference_names}" | sed '/^$/d' | wc -l)"
+printf '  ok       %d shared blocks agree across all %d files\n' \
+    "$(printf '%s' "${reference_names}" | sed '/^$/d' | wc -l)" "${#files[@]}"

@@ -1,0 +1,129 @@
+# LiteRT backend Dockerfile for RF-DETR C++ Inference.
+#
+# One of four backend Dockerfiles (dockerfile.onnxrt, dockerfile.executorch,
+# dockerfile.litert, dockerfile.trt); the backend is chosen by which file you
+# pass to `-f`. This one builds the CPU-only LiteRT backend (`.tflite` models),
+# in either media flavour:
+#
+#   MEDIA_BACKEND   Image
+#   ─────────────   ─────────────────────────────
+#   ffmpeg (default) LiteRT + FFmpeg/SDL2/stb
+#   opencv           LiteRT + OpenCV
+#
+# Build args:
+#   MEDIA_BACKEND       ffmpeg (default) | opencv
+#   DOCKER_BASE_IMAGE   base image for the builder and runtime stages
+#
+# The LiteRT pin is not restated here: scripts/fetch_litert.sh reads
+# LITERT_VERSION from versions.env. Only DOCKER_BASE_IMAGE is restated, and
+# scripts/check_version_sync.sh (run by lint.yml) fails when it drifts.
+#
+# Examples:
+#   docker build -f dockerfile.litert -t rfdetr-litert-ffmpeg .
+#   docker build -f dockerfile.litert -t rfdetr-litert-opencv --build-arg MEDIA_BACKEND=opencv .
+#
+# Run (CPU-only, takes a .tflite model from `deploy/export_litert.py`):
+#   docker run -v "$PWD/data:/data" -v "$PWD/exports:/exports" \
+#     rfdetr-litert-ffmpeg /exports/model.tflite /data/dog.jpg /data/coco-labels-91.txt
+
+# Keep in sync with versions.env — see scripts/check_version_sync.sh.
+ARG MEDIA_BACKEND=ffmpeg
+ARG DOCKER_BASE_IMAGE=ubuntu:24.04
+
+# =============================================================================
+# Build stage
+# =============================================================================
+FROM ${DOCKER_BASE_IMAGE} AS builder
+
+ARG MEDIA_BACKEND
+ENV DEBIAN_FRONTEND=noninteractive
+
+# === shared:toolchain ===
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        cmake \
+        ninja-build \
+        clang-18 \
+        pkg-config \
+        wget \
+        ca-certificates \
+        git \
+    && rm -rf /var/lib/apt/lists/*
+# === /shared:toolchain ===
+
+# === shared:media-dev-packages ===
+RUN if [ "$MEDIA_BACKEND" = "opencv" ]; then \
+        apt-get update && apt-get install -y --no-install-recommends libopencv-dev \
+        && rm -rf /var/lib/apt/lists/*; \
+    else \
+        apt-get update && apt-get install -y --no-install-recommends \
+            libavcodec-dev libavformat-dev libavutil-dev libswscale-dev libsdl2-dev \
+        && rm -rf /var/lib/apt/lists/*; \
+    fi
+# === /shared:media-dev-packages ===
+
+# === shared:workspace-copy ===
+WORKDIR /workspace
+COPY . .
+# === /shared:workspace-copy ===
+
+# Stage the official LiteRT headers and the matching native runtime into
+# /opt/litert. The helper creates a throwaway venv to read the ai-edge-litert
+# wheel and downloads the release SDK; Python is not needed at run time.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        python3 python3-venv \
+    && rm -rf /var/lib/apt/lists/* \
+    && ./scripts/fetch_litert.sh /opt/litert
+
+# Offline googletest: gtest is resolved via FetchContent unconditionally
+# (CMakeLists.txt), which git-clones github.com at configure time. When
+# third_party/googletest/ (gitignored) is present in the build context, point
+# FetchContent at it and skip the clone — see docs/docker.md.
+RUN GTEST_FLAG=""; \
+    if [ -d third_party/googletest ]; then \
+        GTEST_FLAG="-DFETCHCONTENT_SOURCE_DIR_GTEST=/workspace/third_party/googletest"; \
+    fi; \
+    cmake -S . -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_C_COMPILER=/usr/bin/clang-18 \
+        -DCMAKE_CXX_COMPILER=/usr/bin/clang++-18 \
+        -DUSE_ONNX_RUNTIME=OFF \
+        -DUSE_TENSORRT=OFF \
+        -DUSE_EXECUTORCH=OFF \
+        -DUSE_LITERT=ON \
+        -DLITERT_ROOTDIR=/opt/litert \
+        -DUSE_OPENCV=$([ "$MEDIA_BACKEND" = opencv ] && echo ON || echo OFF) \
+        $GTEST_FLAG \
+    && cmake --build build --parallel
+
+# Stage the LiteRT runtime. The binary's RUNPATH names the builder prefix, so
+# the runtime stage installs the library into the system search path instead.
+RUN mkdir -p /staging/litert && \
+    cp -a /opt/litert/lib/libLiteRt.so* /staging/litert/
+
+# =============================================================================
+# Runtime stage
+# =============================================================================
+FROM ${DOCKER_BASE_IMAGE} AS runtime
+
+ARG MEDIA_BACKEND
+ENV DEBIAN_FRONTEND=noninteractive
+
+# === shared:runtime-media ===
+RUN if [ "$MEDIA_BACKEND" = "opencv" ]; then \
+        apt-get update && apt-get install -y --no-install-recommends libopencv-dev \
+        && rm -rf /var/lib/apt/lists/*; \
+    else \
+        apt-get update && apt-get install -y --no-install-recommends \
+            libavcodec60 libavformat60 libavutil58 libswscale7 libx264-164 libsdl2-2.0-0 \
+        && rm -rf /var/lib/apt/lists/*; \
+    fi
+# === /shared:runtime-media ===
+
+COPY --from=builder /staging/litert/ /usr/local/lib/
+
+# === shared:runtime-tail ===
+COPY --from=builder /workspace/build/inference_app /usr/local/bin/inference_app
+RUN ldconfig
+ENTRYPOINT ["inference_app"]
+CMD ["--help"]
+# === /shared:runtime-tail ===
