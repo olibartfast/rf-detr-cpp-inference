@@ -253,6 +253,8 @@ Set `PYTHON=/path/to/python` for staging with another interpreter. CMake also ac
 manually supplied SDK prefix; it never downloads or builds LiteRT automatically. Python is not
 needed at inference time. The executable uses the native library in the prefix, so retain that
 prefix for execution. Add `-DUSE_OPENCV=ON` for the alternative media backend.
+The equivalent container is `dockerfile.litert` (`--build-arg MEDIA_BACKEND=ffmpeg|opencv`), which
+stages the same SDK inside the image; see [Docker](docker.md).
 See [LiteRT export](export.md#litert-model-export) for supported models and constraints.
 
 ## Build with the GPU Pipeline (TensorRT + CUDA)

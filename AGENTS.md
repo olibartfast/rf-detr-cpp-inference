@@ -46,19 +46,21 @@ Exactly one backend is compiled in; enabling two is a configure-time error.
 - LiteRT (CPU float32 detection/pose/segmentation, direct `.tflite` export):
   `./scripts/fetch_litert.sh` then `cmake -S . -B build-litert -G Ninja -DUSE_ONNX_RUNTIME=OFF -DUSE_LITERT=ON -DLITERT_ROOTDIR=$HOME/dependencies/litert -DCMAKE_BUILD_TYPE=Release && cmake --build build-litert --parallel`
   - `LITERT_VERSION` owns the native SDK/runtime pin; `LITERT_TORCH_VERSION` pins the direct export converter. Python is for staging/export only. No GPU/NPU, quantized I/O or NHWC support. Keypoints use the export-only Linear reshape adapter in deploy/litert_keypoint_export.py; revalidate its pinned private exporter hook at every rfdetr alignment.
-  - CMake uses a supplied prefix; there is no automatic source build or LiteRT Dockerfile.
+  - CMake uses a supplied prefix; there is no automatic source build. `dockerfile.litert` stages the SDK and builds the CPU image.
 
 ## Docker
-Three backend Dockerfiles build the inference-backend × media-backend matrix; the backend is
+Four backend Dockerfiles build the inference-backend × media-backend matrix; the backend is
 chosen by which file you pass to `-f` (there is no bare `Dockerfile`):
 - `dockerfile.onnxrt` — ONNX Runtime (CPU), `--build-arg MEDIA_BACKEND=ffmpeg|opencv`
 - `dockerfile.executorch` — ExecuTorch (CPU, `.pte`), `--build-arg MEDIA_BACKEND=ffmpeg|opencv`;
   builds the ExecuTorch runtime from source into `/opt/executorch` (override the tag with
   `--build-arg EXECUTORCH_VERSION=<tag>`) and applies the upstream install fix automatically
+- `dockerfile.litert` — LiteRT (CPU, `.tflite`), `--build-arg MEDIA_BACKEND=ffmpeg|opencv`;
+  stages the pinned SDK with `scripts/fetch_litert.sh` inside the image and needs no GPU
 - `dockerfile.trt` — TensorRT (GPU), `--build-arg MEDIA_BACKEND=ffmpeg|opencv` and
   `--build-arg GPU_PIPELINE=off|pre|post|on|dali|dali-on` (GPU pipeline: `on` = CUDA pre + post,
   `dali-on` = DALI pre + CUDA post; the retired `cuda` value fails the build)
-- The blocks shared across all three are wrapped in `# === shared:<name> ===` markers and
+- The blocks shared across all four are wrapped in `# === shared:<name> ===` markers and
   guarded by `./scripts/check_dockerfile_parity.sh` (the `Dockerfile shared blocks` step in `lint.yml`).
 - **Pre-commit Docker gate:** before committing a change to `dockerfile.*` or a Docker-coupled
   build option, dependency pin, or script, build every affected Dockerfile/argument combination

@@ -1,7 +1,8 @@
 # TensorRT backend Dockerfile for RF-DETR C++ Inference.
 #
-# One of three backend Dockerfiles (dockerfile.onnxrt, dockerfile.executorch,
-# dockerfile.trt); the backend is chosen by which file you pass to `-f`. This one
+# One of four backend Dockerfiles (dockerfile.onnxrt, dockerfile.executorch,
+# dockerfile.litert, dockerfile.trt); the backend is chosen by which file you
+# pass to `-f`. This one
 # builds the GPU TensorRT backend, in either media flavour, with an opt-in GPU
 # pipeline: GPU preprocessing (the CUDA kernel + nvJPEG, or DALI as the
 # alternative) and CUDA segmentation postprocessing:

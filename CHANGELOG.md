@@ -5,6 +5,9 @@ Validation records live in `specs/features/`, not here.
 
 ## [Unreleased]
 
+### Added
+- `dockerfile.litert` builds the CPU LiteRT backend with FFmpeg or OpenCV media.
+
 ## [v0.7.2] - 2026-12-12
 
 ### Changed
