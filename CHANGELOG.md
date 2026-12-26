@@ -16,6 +16,7 @@ Validation records live in `specs/features/`, not here.
 - Backend and GPU feature definitions reach the CLI, application and tests after the layout split, restoring GPU CLI flags and backend-specific test compilation.
 - GPU parity integration test matches detections by class and nearest location instead of output order, so DALI preprocessing that reorders near-tied scores still passes.
 - The GPU parity unit test includes the DALI preprocessor header directly after the public header stopped exposing GPU internals.
+- ExecuTorch runtime, optimized op library and XNNPACK delegate link options propagate to consumers again, restoring delegate and kernel self-registration for `.pte` inference after the layout split.
 
 
 ## [v0.7.2] - 2026-12-12
