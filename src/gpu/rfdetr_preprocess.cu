@@ -1,8 +1,8 @@
-#include "rfdetr_preprocess.hpp"
+#include "gpu/rfdetr_preprocess.hpp"
 
 #ifdef USE_CUDA_PREPROCESS
 
-#include "cuda_check.hpp"
+#include "gpu/cuda_check.hpp"
 
 #include <stdexcept>
 
@@ -25,7 +25,7 @@ struct PreprocessParams {
 
 /// One thread per output pixel, all three channels.
 ///
-/// The arithmetic is `preprocess_bgr_image` (src/media.cpp) line for line: the
+/// The arithmetic is `preprocess_bgr_image` (src/media/media.cpp) line for line: the
 /// source coordinate is clamped before the sample index is taken (see
 /// clamp_source_coord), the bilinear blend keeps the CPU's nesting, and
 /// normalisation is `/255` followed by `(v - mean) / std` with the unfolded

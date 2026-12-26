@@ -54,7 +54,7 @@ jobs:
 
       - name: Check formatting
         run: |
-          find src tests -name '*.cpp' -o -name '*.hpp' | \
+          find include src apps tests -name '*.cpp' -o -name '*.hpp' | \
             xargs clang-format-18 --dry-run --Werror
 
   clang-tidy:
@@ -75,7 +75,7 @@ jobs:
 
       - name: Run clang-tidy
         run: |
-          find src -name '*.cpp' ! -name 'tensorrt_backend.cpp' | \
+          find include src apps -name '*.cpp' ! -name 'tensorrt_backend.cpp' | \
             xargs clang-tidy-18 -p build
 
   cppcheck:
@@ -95,7 +95,7 @@ jobs:
             --suppress=missingIncludeSystem \
             --suppress=unmatchedSuppression \
             --suppress=unusedFunction \
-            -I src src/
+            -I include -I src -I apps include/ src/ apps/
 
   build-warnings:
     name: Build with Strict Warnings

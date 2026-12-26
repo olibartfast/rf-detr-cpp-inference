@@ -18,4 +18,8 @@ repos:
           - --suppress=unusedFunction
           - --error-exitcode=1
           - -I
+          - include
+          - -I
           - src
+          - -I
+          - apps

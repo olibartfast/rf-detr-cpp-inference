@@ -24,7 +24,7 @@ LABELS="${LABELS:-$REPO/data/coco-labels-91.txt}"
 OUT="${OUT:-$PWD/display-check}"
 # Engine build from an .onnx happens before the window opens; allow for it.
 WINDOW_TIMEOUT="${WINDOW_TIMEOUT:-900}"
-TITLE="RF-DETR Inference" # src/video_pipeline.cpp
+TITLE="RF-DETR Inference" # src/video/video_pipeline.cpp
 
 mkdir -p "$OUT"
 # The app runs from $OUT (it writes output_video.mp4 to its cwd), so every
@@ -108,7 +108,7 @@ else
     fail "window is blank or flat — see window.png"
 fi
 
-# `q` must end the run early and cleanly (src/display.cpp handles q and Escape).
+# `q` must end the run early and cleanly (src/media/display.cpp handles q and Escape).
 xdotool key --window "$wid" q
 for ((i = 0; i < 60; i++)); do
     kill -0 "$app_pid" 2>/dev/null || break

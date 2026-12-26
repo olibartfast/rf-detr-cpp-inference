@@ -9,7 +9,7 @@ Two loaders read that file:
 | Loader | Consumers |
 |--------|-----------|
 | `cmake/versions.cmake` | Included by `CMakeLists.txt` before `cmake/deps/Deps.cmake`, so every `cmake/deps/packages/*.cmake` interpolates the values. Each pin is a `CACHE STRING`, so `-DTENSORRT_VERSION=…` overrides it. Editing `versions.env` in an **existing** build tree updates the cache on reconfigure — an INTERNAL stamp per pin distinguishes "still the file default" from "overridden with `-D`", so no build directory wipe is needed and no `-D` is clobbered |
-| `scripts/versions.sh` | `source`d by `scripts/fetch_dali.sh`, `scripts/generate_dali_pipelines.sh`, `scripts/ci/stage_gpu_headers.sh`, `scripts/run_gate.sh` (for the `environment.txt` provenance record), `export_trt.sh`, and `gpu-compile.yml` (to derive the CUDA apt coordinates). Never clobbers a value already in the environment, so `TRITON_IMAGE=… ./scripts/fetch_dali.sh` still works |
+| `scripts/versions.sh` | `source`d by `scripts/fetch_dali.sh`, `scripts/generate_dali_pipelines.sh`, `scripts/ci/stage_gpu_headers.sh`, `scripts/run_gate.sh` (for the `environment.txt` provenance record), `scripts/export_trt.sh`, and `gpu-compile.yml` (to derive the CUDA apt coordinates). Never clobbers a value already in the environment, so `TRITON_IMAGE=… ./scripts/fetch_dali.sh` still works |
 
 Five formats cannot read a file — the backend Dockerfiles' `ARG` defaults, `conanfile.txt`,
 `deploy/requirements.txt`, the argparse defaults in `deploy/export_*.py`, and the two version
@@ -93,13 +93,14 @@ The CUDA preprocessor runs at any resolution. For DALI, only resolutions **432**
 | `SANITIZERS` (ASan+UBSan) | OFF | `:38` |
 | `STRICT_UBSAN` | OFF | `:39` |
 | `THREAD_SANITIZER` | OFF | `:40` |
-| `BENCHMARKS` | OFF | `:498` |
+| `BENCHMARKS` | OFF | `CMakeLists.txt`; benchmark target built from `tests/CMakeLists.txt` when `RFDETR_BUILD_TESTS=ON` |
+| `RFDETR_BUILD_TESTS` | ON at top level, OFF when embedded | `CMakeLists.txt`; gates tests, benchmarks, developer tools and GoogleTest discovery |
 | `PROFILING` | OFF (frame pointers + debug info on every target, for `perf`/Valgrind call graphs; orthogonal to `CMAKE_BUILD_TYPE`) | `:80` |
 | `DEPS_MODE` | `apt` (`apt\|conan\|vcpkg\|auto`) | `cmake/deps/Deps.cmake:6` |
 | `DEPS_DEBUG` | OFF | `cmake/deps/Deps.cmake` |
 | `RFDETR_VERSIONS_ENV` | `<repo>/versions.env` | `cmake/versions.cmake` |
 
-`CMakePresets.json` provides seven presets: `default`, `debug-sanitizers`, `debug-tsan`, `debug-strict-ubsan`, `debug-valgrind`, `gpu-pipeline` (TensorRT + CUDA preprocess + CUDA postprocess), and `gpu-pipeline-dali` (TensorRT + DALI preprocess + CUDA postprocess). ExecuTorch and OpenCV require explicit options.
+`CMakePresets.json` provides seven presets: `default`, `debug-sanitizers`, `debug-tsan`, `debug-strict-ubsan`, `debug-valgrind`, `gpu-pipeline` (TensorRT + CUDA preprocess + CUDA postprocess), and `gpu-pipeline-dali` (TensorRT + DALI preprocess + CUDA postprocess). ExecuTorch and OpenCV require explicit options. Public headers live under `include/rfdetr/` (with legacy forwarding headers under `include/`), implementation domains under `src/{core,media,video,backends,gpu}/`, the app and CLI under `apps/`, and tests/tools under `tests/` and `tools/`; CMake targets are defined per area while build artifacts remain at the `build/` root.
 
 ## Constraints
 

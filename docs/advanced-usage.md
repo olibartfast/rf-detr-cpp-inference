@@ -214,6 +214,7 @@ extracts the C API libraries and headers from a pinned Triton container
 | `-DCMAKE_BUILD_TYPE=Release/Debug` | — | Build configuration |
 | `-DWERROR=ON/OFF` | `OFF` | Treat compiler warnings as errors (CI uses `ON`) |
 | `-DBENCHMARKS=ON/OFF` | `OFF` | Build the Google Benchmark targets |
+| `-DRFDETR_BUILD_TESTS=ON/OFF` | `ON` at top level, `OFF` when embedded | Build tests, benchmarks, developer tools and discover GoogleTest |
 | `-DPROFILING=ON/OFF` | `OFF` | Keep frame pointers and debug info on every target, so `perf`/Valgrind call graphs reach inside the library; combine with `Release` |
 | `-DSANITIZERS=ON/OFF` | `OFF` | AddressSanitizer + UndefinedBehaviorSanitizer |
 | `-DSTRICT_UBSAN=ON/OFF` | `OFF` | Stricter UBSan — Clang: `undefined,local-bounds,vptr,implicit-conversion`; GCC: `undefined,bounds-strict,vptr` |
@@ -470,11 +471,11 @@ real hardware is a maintainer procedure, kept with the specs:
 
 ## Embedding the Library
 
-The CLI in `src/main.cpp` is a thin driver over `RFDETRInference`
-(`src/rfdetr_inference.hpp`). To use the library directly, fill in a `Config` and construct it:
+The CLI in `apps/inference_app.cpp` is a thin driver over `RFDETRInference`
+(`include/rfdetr/rfdetr_inference.hpp`). To use the library directly, fill in a `Config` and construct it:
 
 ```cpp
-#include "rfdetr_inference.hpp"
+#include <rfdetr/rfdetr_inference.hpp>
 
 Config config;
 config.resolution = 0;              // 0 = auto-detect from the model
@@ -500,9 +501,9 @@ the tests inject a fake backend.
 
 ### Config reference
 
-`Config` (`src/rfdetr_inference.hpp`) holds every inference setting. Some are reachable from the
-command line; the rest are set by editing `src/main.cpp`, or on your own `Config` when
-embedding. `src/main.cpp` leaves every field it does not override at its `Config` default, so
+`Config` (`include/rfdetr/rfdetr_inference.hpp`) holds every inference setting. Some are reachable from the
+command line; the rest are set by editing `apps/inference_app.cpp`, or on your own `Config` when
+embedding. `apps/inference_app.cpp` leaves every field it does not override at its `Config` default, so
 changing a default in the header is enough for the fields with no flag.
 
 | `Config` field | Default | CLI override |
@@ -529,8 +530,8 @@ The remaining fields have no flag:
 | `draw_uncertainty` | `false` | Draw uncertainty ellipses on keypoints |
 | `keypoint_color` | green `{0, 255, 0}` | Default keypoint color |
 
-The video driver's own knobs live in `VideoPipelineConfig` (`src/video_pipeline.hpp`) —
-`ring_buffer_size` (8) and `output_path` — and `src/main.cpp` sets them.
+The video driver's own knobs live in `VideoPipelineConfig` (`include/rfdetr/video_pipeline.hpp`) —
+`ring_buffer_size` (8) and `output_path` — and `apps/inference_app.cpp` sets them.
 
 ---
 

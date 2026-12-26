@@ -1,8 +1,8 @@
-#include "backends/inference_backend.hpp"
 #include "cli_options.hpp"
 
 #include <cmath>
 #include <gtest/gtest.h>
+#include <rfdetr/backends/inference_backend.hpp>
 #include <span>
 #include <vector>
 

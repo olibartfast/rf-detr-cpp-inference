@@ -249,6 +249,7 @@ The handful you are likely to need. **The complete option list is in
 | `-DUSE_GPU_PIPELINE=ON/OFF` | `OFF` | CUDA preprocessing (nvJPEG + kernel) **and** CUDA postprocessing (TensorRT only) |
 | `-DUSE_DALI=ON/OFF` | `OFF` | DALI as the GPU preprocessor instead of the CUDA kernel; never both (configure error) |
 | `-DBENCHMARKS=ON/OFF` | `OFF` | Build the Google Benchmark targets |
+| `-DRFDETR_BUILD_TESTS=ON/OFF` | `ON` (top level) | Build tests, benchmarks and developer tools; `OFF` also skips GoogleTest discovery (default `OFF` when embedded) |
 | `-DPROFILING=ON/OFF` | `OFF` | Frame pointers + debug info on every target for `perf`/Valgrind call graphs |
 | `-DSANITIZERS=ON/OFF` | `OFF` | AddressSanitizer + UndefinedBehaviorSanitizer |
 | `-DWERROR=ON/OFF` | `OFF` | Treat compiler warnings as errors (what CI does) |

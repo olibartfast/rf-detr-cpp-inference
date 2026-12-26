@@ -1,14 +1,15 @@
-#include "../unit/mock_backend.hpp"
-#include "processing_utils.hpp"
-#include "rfdetr_inference.hpp"
+#include "core/processing_utils.hpp"
+#include "mock_backend.hpp"
 
 #include <algorithm>
 #include <array>
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <gtest/gtest.h>
+#include <rfdetr/rfdetr_inference.hpp>
 
 namespace {
 
@@ -112,30 +113,28 @@ void save_white_test_image(const std::filesystem::path &path, int width = 100, i
 class RFDETRIntegrationTest : public ::testing::Test {
   protected:
     void SetUp() override {
+        temp_dir_ = std::filesystem::temp_directory_path() / "rfdetr_integration_detection";
+        std::filesystem::remove_all(temp_dir_);
+        std::filesystem::create_directories(temp_dir_);
+
         // Create a small test image
-        save_white_test_image("data/test_image.jpg");
+        image_path_ = temp_dir_ / "test_image.jpg";
+        save_white_test_image(image_path_);
 
         // Create a label file
-        std::ofstream label_file("data/test_labels.txt");
+        label_path_ = temp_dir_ / "test_labels.txt";
+        std::ofstream label_file(label_path_);
         label_file << "person\nbicycle\ncar\nmotorbike\naeroplane\n";
         label_file.close();
 
         model_path_ = resolve_test_model_path();
         model_available_ = !model_path_.empty();
-        image_path_ = "data/test_image.jpg";
-        label_path_ = "data/test_labels.txt";
-        output_path_ = "data/test_output.jpg";
+        output_path_ = temp_dir_ / "test_output.jpg";
     }
 
-    void TearDown() override {
-        // Clean up test files
-        std::filesystem::remove("data/test_image.jpg");
-        std::filesystem::remove("data/test_labels.txt");
-        if (std::filesystem::exists(output_path_)) {
-            std::filesystem::remove(output_path_);
-        }
-    }
+    void TearDown() override { std::filesystem::remove_all(temp_dir_); }
 
+    std::filesystem::path temp_dir_;
     std::filesystem::path model_path_;
     bool model_available_{false};
     std::filesystem::path image_path_;
@@ -197,15 +196,14 @@ TEST_F(RFDETRIntegrationTest, EmptyLabelFile) {
     SKIP_IF_NO_MODEL(*this);
 
     // Create an empty label file
-    std::ofstream empty_label_file("data/empty_labels.txt");
+    const auto empty_label_path = temp_dir_ / "empty_labels.txt";
+    std::ofstream empty_label_file(empty_label_path);
     empty_label_file.close();
 
     Config config;
     config.resolution = 224;
 
-    EXPECT_THROW(RFDETRInference inference(model_path_, "data/empty_labels.txt", config), std::runtime_error);
-
-    std::filesystem::remove("data/empty_labels.txt");
+    EXPECT_THROW(RFDETRInference inference(model_path_, empty_label_path, config), std::runtime_error);
 }
 
 // Test with an invalid image path
@@ -229,26 +227,26 @@ TEST_F(RFDETRIntegrationTest, InvalidImagePath) {
 class RFDETRKeypointIntegrationTest : public ::testing::Test {
   protected:
     void SetUp() override {
-        save_white_test_image("data/test_kp_image.jpg");
+        temp_dir_ = std::filesystem::temp_directory_path() / "rfdetr_integration_keypoint";
+        std::filesystem::remove_all(temp_dir_);
+        std::filesystem::create_directories(temp_dir_);
 
-        std::ofstream label_file("data/test_labels.txt");
+        image_path_ = temp_dir_ / "test_kp_image.jpg";
+        save_white_test_image(image_path_);
+
+        label_path_ = temp_dir_ / "test_labels.txt";
+        std::ofstream label_file(label_path_);
         label_file << "person\nbicycle\ncar\nmotorbike\naeroplane\n";
         label_file.close();
 
         model_path_ = resolve_keypoint_model_path();
         model_available_ = !model_path_.empty();
-        image_path_ = "data/test_kp_image.jpg";
-        label_path_ = "data/test_labels.txt";
-        output_path_ = "data/test_kp_output.jpg";
+        output_path_ = temp_dir_ / "test_kp_output.jpg";
     }
 
-    void TearDown() override {
-        std::filesystem::remove("data/test_kp_image.jpg");
-        if (std::filesystem::exists(output_path_)) {
-            std::filesystem::remove(output_path_);
-        }
-    }
+    void TearDown() override { std::filesystem::remove_all(temp_dir_); }
 
+    std::filesystem::path temp_dir_;
     std::filesystem::path model_path_;
     bool model_available_{false};
     std::filesystem::path image_path_;

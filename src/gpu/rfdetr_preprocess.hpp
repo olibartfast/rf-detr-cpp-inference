@@ -2,7 +2,7 @@
 
 #ifdef USE_CUDA_PREPROCESS
 
-#include "gpu_context.hpp"
+#include "gpu/gpu_context.hpp"
 
 #include <cstdint>
 #include <span>

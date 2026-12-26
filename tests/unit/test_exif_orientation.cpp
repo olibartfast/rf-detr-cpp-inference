@@ -5,14 +5,14 @@
 // writes a real JPEG through save_image() and inserts the segment afterwards, so no binary fixture
 // is checked in and the test exercises the same decoder the application uses.
 
-#include "exif_orientation.hpp"
-#include "media.hpp"
+#include "media/exif_orientation.hpp"
 
 #include <array>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <gtest/gtest.h>
+#include <rfdetr/media.hpp>
 #include <string>
 #include <vector>
 

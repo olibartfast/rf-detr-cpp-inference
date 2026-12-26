@@ -4,8 +4,7 @@
 // bench_gpu_pipeline.cpp for the GPU-side counterparts and bench_preprocessing.cpp for the
 // smaller primitive-level cases these build on.
 
-#include "media.hpp"
-#include "processing_utils.hpp"
+#include "core/processing_utils.hpp"
 
 #include <algorithm>
 #include <array>
@@ -15,6 +14,7 @@
 #include <cstdint>
 #include <limits>
 #include <random>
+#include <rfdetr/media.hpp>
 #include <span>
 #include <vector>
 
@@ -119,7 +119,7 @@ BENCHMARK(BM_PreprocessBgrImage)->Arg(432)->Arg(576)->Arg(640);
 void BM_BuildForegroundScores(benchmark::State &state) {
     const auto num_queries = static_cast<int>(state.range(0));
     const auto num_classes = static_cast<int>(state.range(1));
-    // Shipped default (Config::background_class_id{0}, see src/rfdetr_inference.hpp): background
+    // Shipped default (Config::background_class_id{0}, see include/rfdetr/rfdetr_inference.hpp): background
     // is logit 0, so slot_for_foreground_column shifts every foreground column by +1. That is the
     // offset read pattern production actually performs; slot num_classes - 1 would shift nothing
     // and measure a layout the application never takes.

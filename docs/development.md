@@ -49,7 +49,7 @@ cppcheck --enable=all --std=c++20 \
   --suppress=missingIncludeSystem \
   --suppress=unmatchedSuppression \
   --error-exitcode=1 \
-  -I src src/
+  -I include -I src -I apps include/ src/ apps/
 ```
 
 This is also run automatically on every commit via pre-commit (see [Pre-commit](#pre-commit-optional)).
@@ -186,9 +186,9 @@ A measured profile of the CPU ONNX Runtime path (timing, counters, call graph, h
 ## Code Quality Tools
 | Tool | Purpose | How to run |
 |------|---------|------------|
-| `clang-format-18` | Code formatting | `find src tests -name '*.cpp' -o -name '*.hpp' \| xargs clang-format-18 -i` |
-| `clang-tidy-18` | Static analysis (AST-based); every finding is an error | `find src -name '*.cpp' ! -name 'tensorrt_backend.cpp' \| xargs clang-tidy-18 -p build` |
-| `cppcheck` | Static analysis (flow-based) | `cppcheck --enable=all --std=c++20 -I src src/` |
+| `clang-format-18` | Code formatting | `find include src apps tests -name '*.cpp' -o -name '*.hpp' \| xargs clang-format-18 -i` |
+| `clang-tidy-18` | Static analysis (AST-based); every finding is an error | `find include src apps -name '*.cpp' ! -name 'tensorrt_backend.cpp' \| xargs clang-tidy-18 -p build` |
+| `cppcheck` | Static analysis (flow-based) | `cppcheck --enable=all --std=c++20 -I include -I src -I apps include/ src/ apps/` |
 | AddressSanitizer(ASan) + UndefinedBehaviorSanitizer(UBSan) | Runtime memory/UB detection | `-DSANITIZERS=ON` at configure time |
 | Strict UndefinedBehaviorSanitizer (UBSan) | Extra bounds and vptr checks; Clang also enables implicit-conversion | `-DSTRICT_UBSAN=ON` at configure time |
 | ThreadSanitizer (TSan) | Runtime data-race detection | `-DTHREAD_SANITIZER=ON` at configure time |

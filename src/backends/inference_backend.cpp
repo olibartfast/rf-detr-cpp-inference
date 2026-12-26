@@ -1,21 +1,20 @@
-#include "inference_backend.hpp"
-
+#include <rfdetr/backends/inference_backend.hpp>
 #include <stdexcept>
 
 #ifdef USE_ONNX_RUNTIME
-#include "onnx_runtime_backend.hpp"
+#include "backends/onnx_runtime_backend.hpp"
 #endif
 
 #ifdef USE_TENSORRT
-#include "tensorrt_backend.hpp"
+#include "backends/tensorrt_backend.hpp"
 #endif
 
 #ifdef USE_EXECUTORCH
-#include "executorch_backend.hpp"
+#include "backends/executorch_backend.hpp"
 #endif
 
 #ifdef USE_LITERT
-#include "litert_backend.hpp"
+#include "backends/litert_backend.hpp"
 #endif
 
 namespace rfdetr::backend {
