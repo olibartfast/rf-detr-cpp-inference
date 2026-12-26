@@ -201,17 +201,17 @@ backend is CPU-only as shipped — are in
 | GoogleTest | 1.12.1 (auto-fetched) | tests |
 | Google Benchmark | 1.9.1 | `-DBENCHMARKS=ON` |
 
-**Python export tooling** (`deploy/requirements.txt`, Python 3.10+; a 3.11 venv is recommended):
+**Python export tooling** (`deploy/requirements.txt`, Python 3.11+ and PyTorch 2.5+):
 
 | Package | Pin | Provides |
 |---------|-----|----------|
-| `rfdetr[onnx]` | `==1.13.1` | `.onnx` export, ONNX opset 17 |
-| `rfdetr[executorch]` | `==1.13.1` | `.pte` export — resolves ExecuTorch 1.5.x, matching the pinned v1.5.1 runtime |
-| `rfdetr[litert]` | `==1.13.1` | Direct float32 `.tflite` export through litert-torch |
+| `rfdetr[onnx]` | `==1.14.1` | `.onnx` export, ONNX opset 17 |
+| `rfdetr[executorch]` | `==1.14.1` | `.pte` export — extra accepts ExecuTorch 1.5–1.6; install `executorch==1.5.1` to match the pinned v1.5.1 runtime |
+| `rfdetr[litert]` | `==1.14.1` | Direct float32 `.tflite` export through litert-torch |
 | `litert-torch` | `==0.10.0` | Pinned direct converter; pose uses the project Linear reshape adapter |
 | `pydantic` | `==2.11.7` | LiteRT export constraint compatible with the converter's typing-extensions requirement |
 | `backports.strenum` | `==1.2.8` | LiteRT transitive dependency with a declared Python range including the export interpreter |
-| `rfdetr[tensorrt]` | `==1.13.1` | in-process engine builds (`tensorrt` + `polygraphy`) |
+| `rfdetr[tensorrt]` | `==1.14.1` | in-process engine builds (`tensorrt` + `polygraphy`) |
 
 Install the complete LiteRT export environment with
 `python -m pip install -r deploy/requirements-litert.txt`; its Pydantic constraint prevents the

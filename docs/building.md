@@ -164,10 +164,11 @@ cmake --build build --parallel
 
 ### Building the ExecuTorch install prefix
 
-`EXECUTORCH_VERSION` in [`versions.env`](../versions.env) is the pinned C++ runtime. The
-pinned `rfdetr[executorch]` extra pins a single ExecuTorch minor and validates one patch release
-inside it; `EXECUTORCH_VERSION` is kept on that release, because `.pte` schema and operator coverage
-are not guaranteed across ExecuTorch releases.
+`EXECUTORCH_VERSION` in [`versions.env`](../versions.env) is the pinned C++ runtime. Since
+rfdetr 1.14.1 the `rfdetr[executorch]` extra accepts ExecuTorch `>=1.5,<1.7`; upstream validates
+the extra on 1.5.1, so `EXECUTORCH_VERSION` stays on v1.5.1, because `.pte` schema and operator
+coverage are not guaranteed across ExecuTorch releases. Pin the export environment to the same
+release.
 
 ```bash
 source scripts/versions.sh   # exports EXECUTORCH_VERSION from versions.env

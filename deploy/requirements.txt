@@ -1,1 +1,1 @@
-rfdetr[onnx]==1.13.1
+rfdetr[onnx]==1.14.1

@@ -128,9 +128,11 @@ conversion operators are unsupported. Shared CPU preprocessing/postprocessing re
 LiteRT requires no CUDA installation and cannot enable the TensorRT GPU pipeline flags.
 The staging helper supports Linux wheel targets; other platforms need a supplied SDK and are unverified.
 The `dockerfile.litert` image stages the same SDK and builds the CPU backend; see [Docker](docker.md).
-The experimental pose export helper adapts upstream's early keypoint refusal while preserving
-keypoint metadata, pixel-row sampling and the Linear reshape parity check. New exports require
-runtime validation; see [LiteRT export](export.md#litert-model-export).
+Upstream rfdetr 1.14.1 exports LiteRT keypoint models natively when `litert-torch>=0.12.0` is
+installed. This project pins `litert-torch` 0.10.0, so its experimental pose export helper still
+adapts upstream's early keypoint refusal while preserving keypoint metadata, pixel-row sampling
+and the Linear reshape parity check. New exports require runtime validation; see
+[LiteRT export](export.md#litert-model-export).
 
 Exports may carry embedded ONNX metadata or `.rfdetr.json` sidecars. Native backends keep their
 existing tensor checks and do not infer labels or task settings from that metadata.
