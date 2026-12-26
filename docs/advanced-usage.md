@@ -281,13 +281,13 @@ every pin is overridable in place, and neither loader clobbers a value already s
 
 ```bash
 # CMake pins take -D
-cmake -S . -B build -DONNX_RUNTIME_VERSION=1.22.0
+cmake -S . -B build -DONNX_RUNTIME_VERSION=…
 # A TensorRT release ships for one CUDA series, so a TensorRT override usually needs both
-cmake -S . -B build -DTENSORRT_VERSION=10.14.1.48 -DCUDA_VERSION=13.0
+cmake -S . -B build -DTENSORRT_VERSION=… -DCUDA_VERSION=…
 
 # Shell-script pins take the environment
-TRITON_IMAGE=nvcr.io/nvidia/tritonserver:26.01-py3 ./scripts/fetch_dali.sh
-TENSORRT_VERSION=10.14.1.48 CUDA_VERSION=13.0 ./scripts/ci/stage_gpu_headers.sh
+TRITON_IMAGE=… ./scripts/fetch_dali.sh
+TENSORRT_VERSION=… CUDA_VERSION=… ./scripts/ci/stage_gpu_headers.sh
 ```
 
 Some coordinates are **derived**, not stored — do not add variables for them.

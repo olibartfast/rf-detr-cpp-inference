@@ -115,10 +115,6 @@ Results run_combo(const std::filesystem::path &model, const std::filesystem::pat
     return out;
 }
 
-void expect_same_count(const Results &a, const Results &b, const char *what) {
-    ASSERT_EQ(a.scores.size(), b.scores.size()) << what << ": detection counts differ";
-}
-
 /// What one comparison may differ by. Box centres are bounded in pixels of the
 /// original image.
 struct Tolerance {
@@ -142,7 +138,7 @@ Tolerance preprocess_tolerance(int orig_w, int orig_h) {
 }
 
 void expect_parity(const Results &ref, const Results &other, const char *what, const Tolerance &tol) {
-    expect_same_count(ref, other, what);
+    ASSERT_EQ(ref.scores.size(), other.scores.size()) << what << ": detection counts differ";
     double max_score = 0.0;
     float max_centre = 0.0F;
     double min_iou = 1.0;

@@ -2,7 +2,7 @@
 
 ## Project Specs
 
-Project release baseline: **v0.7.2**; `CMakeLists.txt`, `vcpkg.json`, and the README badge agree.
+Project release baseline: **v0.7.2**; `VERSION`, `vcpkg.json`, and the README badge agree.
 Read these before starting work; this file covers commands, the specs cover intent.
 - [specs/mission.md](specs/mission.md) — what this project is and the architectural commitments not to break
 - [specs/tech-stack.md](specs/tech-stack.md) — pinned versions and where each pin lives, CMake options, CI coverage
@@ -105,13 +105,13 @@ hardcode a version anywhere else.
 ## Code Quality
 - **Mandatory pre-commit / pre-push gate:** before every `git commit` and again before every `git push`, run the cppcheck and lint commands below (clang-format check, clang-tidy, cppcheck — the same checks as the `lint.yml` jobs) and fix every finding. Do not commit or push while any of them fails. If a tool is not installed or cannot run on the current machine, record it as `UNRUN` with the exact reason in the commit message or PR description, never as passing. `pre-commit run --all-files` covers clang-format and cppcheck but **not** clang-tidy, so it does not satisfy this rule on its own.
 - Version pin sync: `./scripts/check_version_sync.sh`
-- Format check: `find include src apps tests -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 --dry-run --Werror`
-- Format apply: `find include src apps tests -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 -i`
+- Format check: `find include src apps tests tools -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 --dry-run --Werror`
+- Format apply: `find include src apps tests tools -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 -i`
 - Clang-tidy: 
   `cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`
-  `find include src apps -name '*.cpp' ! -name 'tensorrt_backend.cpp' | xargs clang-tidy-18 -p build` (same exclusion as `lint.yml`; the default configure has no TensorRT headers). `.clang-tidy` sets `WarningsAsErrors: '*'`, so any finding exits non-zero and fails CI. Suppress only with a line-scoped `// NOLINT(<check>)` plus its reason, never a blanket disable
+  `find include src apps tools -name '*.cpp' ! -name 'tensorrt_backend.cpp' | xargs clang-tidy-18 -p build` (same exclusion as `lint.yml`; the default configure has no TensorRT headers). `.clang-tidy` sets `WarningsAsErrors: '*'`, so any finding exits non-zero and fails CI. Suppress only with a line-scoped `// NOLINT(<check>)` plus its reason, never a blanket disable
 - `./scripts/scoreboard.sh` (the delegated-work gate) runs format, build and tests but **not** clang-tidy or cppcheck; run those separately.
-- Cppcheck: `cppcheck --enable=all --check-level=exhaustive --std=c++20 --suppress=missingIncludeSystem --suppress=unmatchedSuppression --suppress=unusedFunction --error-exitcode=1 -I include -I src -I apps include/ src/ apps/`
+- Cppcheck: `cppcheck --enable=all --check-level=exhaustive --std=c++20 --suppress=missingIncludeSystem --suppress=unmatchedSuppression --suppress=unusedFunction --error-exitcode=1 -I include -I src -I apps -I tests/support include/ src/ apps/ tools/`
 - Cppcheck uses exhaustive analysis so `--enable=all` does not fail on the normal branch-analysis budget notice in newer versions. No diagnostic class is disabled.
 - Strict warnings (CI): `-DWERROR=ON` at configure time
 - The `lint.yml` jobs pin `ubuntu-24.04` and install `clang-format-18` / `clang-tidy-18` explicitly: this repo pins clang 18, while `ubuntu-latest` (Ubuntu 26.04 since October 2026) ships clang 20/21/22 only. The install step fails the job if the pinned tools are unavailable, so the gate can never silently run a different clang or be skipped. `lint.yml` also runs on `v*` tags, so every release tag is linted.

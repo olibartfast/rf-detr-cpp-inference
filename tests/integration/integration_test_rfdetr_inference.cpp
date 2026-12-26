@@ -185,7 +185,7 @@ TEST_F(RFDETRIntegrationTest, EndToEndPipeline) {
 // Test with an invalid model path
 TEST_F(RFDETRIntegrationTest, InvalidModelPath) {
     Config config;
-    config.resolution = 224;
+    config.resolution = 0; // Use auto-detection
     const std::filesystem::path invalid_model_path = "invalid_model.onnx";
 
     EXPECT_THROW(RFDETRInference inference(invalid_model_path, label_path_, config), std::runtime_error);
@@ -201,7 +201,7 @@ TEST_F(RFDETRIntegrationTest, EmptyLabelFile) {
     empty_label_file.close();
 
     Config config;
-    config.resolution = 224;
+    config.resolution = 0; // Use auto-detection
 
     EXPECT_THROW(RFDETRInference inference(model_path_, empty_label_path, config), std::runtime_error);
 }
@@ -211,7 +211,7 @@ TEST_F(RFDETRIntegrationTest, InvalidImagePath) {
     SKIP_IF_NO_MODEL(*this);
 
     Config config;
-    config.resolution = 224;
+    config.resolution = 0; // Use auto-detection
     RFDETRInference inference(model_path_, label_path_, config);
 
     int orig_h, orig_w;

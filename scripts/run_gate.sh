@@ -83,6 +83,12 @@ VIDEO="${VIDEO:-}"                                   # >= 1000 frames — requir
 IMAGE="${IMAGE:-$REPO/data/dog.jpg}"
 LABELS="${LABELS:-$REPO/data/coco-labels-91.txt}"
 
+# Integration tests run from $REPO so their relative data/ paths resolve; keep a
+# relative MODEL argument valid across that directory change.
+if [[ -n "${MODEL}" && "${MODEL}" != /* && -f "${MODEL}" ]]; then
+    MODEL="$(cd "$(dirname "${MODEL}")" && pwd)/$(basename "${MODEL}")"
+fi
+
 # libnvinfer dlopens libnvinfer_builder_resource.so at engine-build time. A
 # dlopen from inside a dependency does not use the executable's RUNPATH, so
 # without this every run dies with "Unable to load library" before it builds
@@ -348,11 +354,18 @@ step_combinations() {
             unrun "four-combination parity (${build}) — integration_tests not built"
             continue
         fi
-        if RFDETR_TEST_MODEL="$MODEL" "$REPO/${build}/integration_tests" \
-                --gtest_filter='GpuParityIntegration.*' > "${RESULTS}/parity-integration-${build}.txt" 2>&1; then
+        local log="${RESULTS}/parity-integration-${build}.txt"
+        local rc=0
+        (cd "$REPO" && RFDETR_TEST_MODEL="$MODEL" "$REPO/${build}/integration_tests" \
+            --gtest_filter='GpuParityIntegration.*') > "$log" 2>&1 || rc=$?
+        if [[ "$rc" -ne 0 ]]; then
+            fail "four-combination parity, ${build} — see parity-integration-${build}.txt"
+        elif grep -qE '\[  SKIPPED \]|\[  FAILED  \]' "$log"; then
+            unrun "four-combination parity, ${build} — skipped (see parity-integration-${build}.txt)"
+        elif grep -q '\[  PASSED  \]' "$log"; then
             pass "four-combination parity, ${build} (integration_test_gpu_parity)"
         else
-            fail "four-combination parity, ${build} — see parity-integration-${build}.txt"
+            unrun "four-combination parity, ${build} — no test result (see parity-integration-${build}.txt)"
         fi
     done
 }

@@ -44,6 +44,7 @@ function(deps_vcpkg_resolve NAME)
     deps_decl_get(${NAME} DEFINITIONS _defs)
     deps_rec_set(${NAME} FOUND TRUE)
     deps_rec_set(${NAME} RESOLVED_BY "vcpkg")
+    deps_rec_set(${NAME} DEFINITIONS "${_defs}")
 
     # Prefer IMPORTED targets when the catalog declares them and they exist.
     if(_targets)
@@ -59,5 +60,4 @@ function(deps_vcpkg_resolve NAME)
     if(${_find}_INCLUDE_DIRS)
         deps_rec_set(${NAME} INCLUDE_DIRS "${${_find}_INCLUDE_DIRS}")
     endif()
-    deps_rec_set(${NAME} DEFINITIONS "${_defs}")
 endfunction()

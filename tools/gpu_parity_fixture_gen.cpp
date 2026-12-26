@@ -8,6 +8,7 @@
 
 #include "gpu_parity_fixtures.hpp"
 
+#include <exception>
 #include <iostream>
 #include <memory>
 
@@ -76,16 +77,21 @@ void generate_dense(const std::filesystem::path &dir, const std::filesystem::pat
 } // namespace
 
 int main(int argc, const char *argv[]) {
-    const std::filesystem::path dir = argc > 1 ? argv[1] : "tests/data/gpu_parity";
-    std::filesystem::create_directories(dir);
+    try {
+        const std::filesystem::path dir = argc > 1 ? argv[1] : "tests/data/gpu_parity";
+        std::filesystem::create_directories(dir);
 
-    TempLabelFile labels(9);
+        TempLabelFile labels(9);
 
-    uint32_t index = 0;
-    for (const auto &spec : gpu_parity::kNaturalFixtures) {
-        generate_natural(spec, 10 + index, 100 + index, dir, labels.path());
-        ++index;
+        uint32_t index = 0;
+        for (const auto &spec : gpu_parity::kNaturalFixtures) {
+            generate_natural(spec, 10 + index, 100 + index, dir, labels.path());
+            ++index;
+        }
+        generate_dense(dir, labels.path());
+        return 0;
+    } catch (const std::exception &error) {
+        std::cerr << "gpu_parity_gen: " << error.what() << '\n';
+        return 1;
     }
-    generate_dense(dir, labels.path());
-    return 0;
 }
