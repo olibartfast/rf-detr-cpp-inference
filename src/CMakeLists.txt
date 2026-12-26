@@ -74,6 +74,8 @@ target_include_directories(rfdetr_inference_lib
 # inherit SDK include paths; backend compile definitions stay PUBLIC because
 # the application and tests branch on them.
 target_link_libraries(rfdetr_inference_lib
+    PUBLIC
+        rfdetr_features
     PRIVATE
         Deps::Threads
         Deps::stb
@@ -146,18 +148,4 @@ if(USE_CUDA_PREPROCESS)
 endif()
 if(USE_DALI)
     target_link_libraries(rfdetr_inference_lib PRIVATE Deps::DALI)
-endif()
-
-# PUBLIC: main.cpp and the tests branch on these too. Set explicitly rather than
-# relying on Deps::DALI to carry USE_DALI, and because the CUDA halves have no
-# dependency of their own to hang off — without this the .cu file compiles to an
-# empty translation unit and every GPU entry point throws "built without CUDA".
-if(USE_CUDA_PREPROCESS)
-    target_compile_definitions(rfdetr_inference_lib PUBLIC USE_CUDA_PREPROCESS)
-endif()
-if(USE_CUDA_POSTPROCESS)
-    target_compile_definitions(rfdetr_inference_lib PUBLIC USE_CUDA_POSTPROCESS)
-endif()
-if(USE_DALI)
-    target_compile_definitions(rfdetr_inference_lib PUBLIC USE_DALI)
 endif()

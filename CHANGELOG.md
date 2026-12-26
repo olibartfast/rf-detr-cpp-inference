@@ -12,6 +12,11 @@ Validation records live in `specs/features/`, not here.
 - Export tooling aligned with [RF-DETR 1.14.1](https://github.com/roboflow/rf-detr/releases/tag/1.14.1), including [1.14.0](https://github.com/roboflow/rf-detr/releases/tag/1.14.0) and [1.13.2](https://github.com/roboflow/rf-detr/releases/tag/1.13.2); Python 3.11+ is now required for export, and the exported tensor contract is unchanged.
 - Project layout modernized: public headers under `include/rfdetr/` with legacy forwarding shims, responsibility-based source folders, `apps/` and `tools/`, per-area CMake files with `RFDETR_BUILD_TESTS`, and unchanged `build/<target>` artifact paths.
 
+### Fixed
+- Backend and GPU feature definitions reach the CLI, application and tests after the layout split, restoring GPU CLI flags and backend-specific test compilation.
+- GPU parity integration test matches detections by class and nearest location instead of output order, so DALI preprocessing that reorders near-tied scores still passes.
+- The GPU parity unit test includes the DALI preprocessor header directly after the public header stopped exposing GPU internals.
+
 
 ## [v0.7.2] - 2026-12-12
 
