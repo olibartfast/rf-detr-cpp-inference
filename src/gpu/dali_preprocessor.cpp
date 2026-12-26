@@ -1,8 +1,8 @@
-#include "dali_preprocessor.hpp"
+#include "gpu/dali_preprocessor.hpp"
 
 #ifdef USE_DALI
 
-#include "cuda_check.hpp"
+#include "gpu/cuda_check.hpp"
 
 #include <cstdlib>
 #include <dali/c_api.h>

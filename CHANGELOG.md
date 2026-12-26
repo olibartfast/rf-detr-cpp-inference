@@ -5,6 +5,27 @@ Validation records live in `specs/features/`, not here.
 
 ## [Unreleased]
 
+## [v0.7.3] - 2026-12-27
+
+### Added
+- Root `VERSION` file as the project version source, read by CMake and checked against the latest `CHANGELOG.md` release plus `vcpkg.json`, the README badge/link and `specs/tech-stack.md` by `scripts/check_version_sync.sh`.
+
+### Changed
+- Export tooling aligned with [RF-DETR 1.14.1](https://github.com/roboflow/rf-detr/releases/tag/1.14.1), including [1.14.0](https://github.com/roboflow/rf-detr/releases/tag/1.14.0) and [1.13.2](https://github.com/roboflow/rf-detr/releases/tag/1.13.2); Python 3.11+ is now required for export, and the exported tensor contract is unchanged.
+- Project layout modernized: public headers under `include/rfdetr/` with legacy forwarding shims, responsibility-based source folders, `apps/` and `tools/`, per-area CMake files with `RFDETR_BUILD_TESTS`, and unchanged `build/<target>` artifact paths.
+
+### Fixed
+- Backend and GPU feature definitions reach the CLI, application and tests after the layout split, restoring GPU CLI flags and backend-specific test compilation.
+- GPU parity integration test matches detections by class and nearest location instead of output order, so DALI preprocessing that reorders near-tied scores still passes.
+- The GPU parity unit test includes the DALI preprocessor header directly after the public header stopped exposing GPU internals.
+- ExecuTorch runtime, optimized op library and XNNPACK delegate link options propagate to consumers again, restoring delegate and kernel self-registration for `.pte` inference after the layout split.
+- The `run_tests` build target runs CTest from the build directory instead of silently finding no tests in the source directory.
+- Editing the root `VERSION` file reconfigures existing CMake build trees.
+- Integration tests auto-detect the model resolution instead of forcing 224, fixing LiteRT fixed-shape failures and making `EmptyLabelFile` exercise label-file handling.
+- `scripts/run_gate.sh` reports skipped GPU parity tests as `UNRUN` and resolves relative model paths when running integration tests from the repository root.
+- Formatting, clang-tidy and cppcheck cover `tools/`, and the GPU parity fixture generator handles exceptions in `main`.
+
+
 ## [v0.7.2] - 2026-12-12
 
 ### Added
@@ -161,7 +182,8 @@ Validation records live in `specs/features/`, not here.
 ## [v0.1.0] - 2026-02-14
 - Initial release.
 
-[Unreleased]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.7.2...develop
+[Unreleased]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.7.3...develop
+[v0.7.3]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.7.2...v0.7.3
 [v0.7.2]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.7.1...v0.7.2
 [v0.7.1]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.7.0...v0.7.1
 [v0.7.0]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.6.1...v0.7.0

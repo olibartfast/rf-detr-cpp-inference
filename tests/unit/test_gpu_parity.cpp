@@ -9,6 +9,9 @@
 #include "gpu_parity_fixtures.hpp"
 #include "gpu_test_utils.hpp"
 
+#ifdef USE_DALI
+#include "gpu/dali_preprocessor.hpp"
+#endif
 #ifdef USE_CUDA_PREPROCESS
 #include "gpu/jpeg_decoder.hpp"
 #include "gpu/rfdetr_preprocess.hpp"

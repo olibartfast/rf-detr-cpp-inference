@@ -9,7 +9,7 @@ Two loaders read that file:
 | Loader | Consumers |
 |--------|-----------|
 | `cmake/versions.cmake` | Included by `CMakeLists.txt` before `cmake/deps/Deps.cmake`, so every `cmake/deps/packages/*.cmake` interpolates the values. Each pin is a `CACHE STRING`, so `-DTENSORRT_VERSION=…` overrides it. Editing `versions.env` in an **existing** build tree updates the cache on reconfigure — an INTERNAL stamp per pin distinguishes "still the file default" from "overridden with `-D`", so no build directory wipe is needed and no `-D` is clobbered |
-| `scripts/versions.sh` | `source`d by `scripts/fetch_dali.sh`, `scripts/generate_dali_pipelines.sh`, `scripts/ci/stage_gpu_headers.sh`, `scripts/run_gate.sh` (for the `environment.txt` provenance record), `export_trt.sh`, and `gpu-compile.yml` (to derive the CUDA apt coordinates). Never clobbers a value already in the environment, so `TRITON_IMAGE=… ./scripts/fetch_dali.sh` still works |
+| `scripts/versions.sh` | `source`d by `scripts/fetch_dali.sh`, `scripts/generate_dali_pipelines.sh`, `scripts/ci/stage_gpu_headers.sh`, `scripts/run_gate.sh` (for the `environment.txt` provenance record), `scripts/export_trt.sh`, and `gpu-compile.yml` (to derive the CUDA apt coordinates). Never clobbers a value already in the environment, so `TRITON_IMAGE=… ./scripts/fetch_dali.sh` still works |
 
 Five formats cannot read a file — the backend Dockerfiles' `ARG` defaults, `conanfile.txt`,
 `deploy/requirements.txt`, the argparse defaults in `deploy/export_*.py`, and the two version
@@ -19,7 +19,7 @@ restatement drifts. Run it after editing `versions.env`.
 
 | Layer | Choice | Version | Notes |
 |-------|--------|---------|-------|
-| Language | C++20 | — | `CMakeLists.txt:5`; CUDA C++20 for `.cu` (`:206`) |
+| Language | C++20 | — | `CMakeLists.txt:17`; CUDA C++20 for `.cu` (`:252`) |
 | Build | CMake | ≥ 3.12 | `CMakeLists.txt:1`; **3.17+** if ExecuTorch falls back to the source build |
 | Compiler | Clang 15+ / GCC 12+ | — | CI and Docker use clang-18 |
 | Generator | Ninja | — | Optional but assumed by every documented command |
@@ -90,16 +90,17 @@ The CUDA preprocessor runs at any resolution. For DALI, only resolutions **432**
 | `USE_CUDA_POSTPROCESS` | OFF | `CMakeLists.txt` |
 | `USE_GPU_PIPELINE` | OFF (enables `USE_CUDA_PREPROCESS`, or DALI if `USE_DALI` is given, plus `USE_CUDA_POSTPROCESS`) | `CMakeLists.txt` |
 | `WERROR` | OFF | `CMakeLists.txt` |
-| `SANITIZERS` (ASan+UBSan) | OFF | `:38` |
-| `STRICT_UBSAN` | OFF | `:39` |
-| `THREAD_SANITIZER` | OFF | `:40` |
-| `BENCHMARKS` | OFF | `:498` |
-| `PROFILING` | OFF (frame pointers + debug info on every target, for `perf`/Valgrind call graphs; orthogonal to `CMAKE_BUILD_TYPE`) | `:80` |
+| `SANITIZERS` (ASan+UBSan) | OFF | `:66` |
+| `STRICT_UBSAN` | OFF | `:67` |
+| `THREAD_SANITIZER` | OFF | `:68` |
+| `BENCHMARKS` | OFF | `CMakeLists.txt`; benchmark target built from `tests/CMakeLists.txt` when `RFDETR_BUILD_TESTS=ON` |
+| `RFDETR_BUILD_TESTS` | ON at top level, OFF when embedded | `CMakeLists.txt`; gates tests, benchmarks, developer tools and GoogleTest discovery |
+| `PROFILING` | OFF (frame pointers + debug info on every target, for `perf`/Valgrind call graphs; orthogonal to `CMAKE_BUILD_TYPE`) | `:110` |
 | `DEPS_MODE` | `apt` (`apt\|conan\|vcpkg\|auto`) | `cmake/deps/Deps.cmake:6` |
 | `DEPS_DEBUG` | OFF | `cmake/deps/Deps.cmake` |
 | `RFDETR_VERSIONS_ENV` | `<repo>/versions.env` | `cmake/versions.cmake` |
 
-`CMakePresets.json` provides seven presets: `default`, `debug-sanitizers`, `debug-tsan`, `debug-strict-ubsan`, `debug-valgrind`, `gpu-pipeline` (TensorRT + CUDA preprocess + CUDA postprocess), and `gpu-pipeline-dali` (TensorRT + DALI preprocess + CUDA postprocess). ExecuTorch and OpenCV require explicit options.
+`CMakePresets.json` provides seven presets: `default`, `debug-sanitizers`, `debug-tsan`, `debug-strict-ubsan`, `debug-valgrind`, `gpu-pipeline` (TensorRT + CUDA preprocess + CUDA postprocess), and `gpu-pipeline-dali` (TensorRT + DALI preprocess + CUDA postprocess). ExecuTorch and OpenCV require explicit options. Public headers live under `include/rfdetr/` (with legacy forwarding headers under `include/`), implementation domains under `src/{core,media,video,backends,gpu}/`, the app and CLI under `apps/`, and tests/tools under `tests/` and `tools/`; CMake targets are defined per area while build artifacts remain at the `build/` root.
 
 ## Constraints
 
@@ -137,8 +138,10 @@ All three push/PR workflows (`ci.yml`, `lint.yml`, `gpu-compile.yml`) trigger on
 
 - The README version tables restate `versions.env` for readers at a glance; `AGENTS.md`
   requires them, and `check_version_sync.sh` verifies them. No other prose states a pinned value.
-- `project()` declares `VERSION 0.7.2`; `vcpkg.json` and the README badge agree. This is a *project*
-  version, not a dependency pin, so `versions.env` does not cover it.
+- The root [`VERSION`](../VERSION) file declares `0.7.3`; CMake's `project()` reads it, and
+  `vcpkg.json`, the README badge/link and the latest released `CHANGELOG.md` heading agree
+  (`check_version_sync.sh` verifies them). This is a *project* version, not a dependency pin, so
+  `versions.env` does not cover it.
 - `dockerfile.trt` forwards `--build-arg TENSORRT_VERSION` to CMake as `-DTENSORRT_VERSION`, because the TensorRT shim directory it creates must match what CMake looks for. Any future build arg that names a pin needs the same forwarding.
 - `scripts/run_gate.sh` defaults `CUDA_ARCH=89` rather than the build default
   `CUDA_ARCHITECTURES=86`. Deliberate, and not a pin: the value is a property of whichever

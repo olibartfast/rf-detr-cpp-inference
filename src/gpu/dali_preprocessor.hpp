@@ -2,7 +2,7 @@
 
 #ifdef USE_DALI
 
-#include "gpu_context.hpp"
+#include "gpu/gpu_context.hpp"
 
 #include <cstdint>
 #include <filesystem>

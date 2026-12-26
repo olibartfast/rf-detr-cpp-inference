@@ -1,7 +1,5 @@
+#include "core/processing_utils.hpp"
 #include "mock_backend.hpp"
-#include "processing_utils.hpp"
-#include "rfdetr_inference.hpp"
-#include "video_pipeline.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -12,6 +10,8 @@
 #include <gtest/gtest.h>
 #include <limits>
 #include <optional>
+#include <rfdetr/rfdetr_inference.hpp>
+#include <rfdetr/video_pipeline.hpp>
 #include <thread>
 
 // ============================================================================

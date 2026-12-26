@@ -180,7 +180,7 @@ function(deps_lock_record NAME HANDLER)
 endfunction()
 
 function(deps_lock_write)
-    set(_file "${CMAKE_BINARY_DIR}/deps.lock.json")
+    set(_file "${PROJECT_BINARY_DIR}/deps.lock.json")
     get_property(_names GLOBAL PROPERTY deps.lock.names)
     file(WRITE "${_file}" "{\n  \"dependencies\": {\n")
     set(_first TRUE)

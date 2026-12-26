@@ -6,8 +6,9 @@ Work this project has committed to, as a phased queue. Phases are ordered so eac
 
 ## Status
 
-- Release baseline **v0.7.2** (2026-12-12). **Phase 7 in progress**: only the `--display` real-screen and DALI item is open; v0.6.1 shipped with it open by decision. Flow is git-flow: `develop` → `release/vX.Y.Z` → `master`, merged back.
-- **v0.7.2 is released** — RF-DETR 1.13.1 export-tooling alignment (a pin-only patch over 1.13.0) plus the LiteRT Docker image (`dockerfile.litert`); no C++ runtime or tensor-contract change. The 1.13.0 work (ExecuTorch v1.5.1, EXIF-upright decoding) remains the last hardware-verified GPU change: RTX A4000, driver 580.196.07, TensorRT 11.2.1.2, CUDA 13.4.
+- Release baseline **v0.7.3** (2026-12-27). **Phase 7 in progress**: only the `--display` real-screen and DALI item is open; v0.6.1 shipped with it open by decision. Flow is git-flow: `develop` → `release/vX.Y.Z` → `master`, merged back.
+- **v0.7.3 is released** — RF-DETR 1.14.1 alignment (pin and documentation update folding in 1.13.2 and 1.14.0; ExecuTorch stays v1.5.1 and LiteRT stays on litert-torch 0.10.0 with the keypoint adapter), C++ layout modernization with root `VERSION` as the project version source, GPU layout/parity and ExecuTorch link-option fixes, and pre-release review fixes; no tensor-contract change. Jetson (Orin, TensorRT 11.2.1.2/CUDA 13.4), Brev A6000 and optiplex CPU-backend verification records live under `specs/features/2026-12-26-*`.
+- **v0.7.2 is released** — RF-DETR 1.13.1 export-tooling alignment (a pin-only patch over 1.13.0) plus the LiteRT Docker image (`dockerfile.litert`); no C++ runtime or tensor-contract change. The 1.13.0 work (ExecuTorch v1.5.1, EXIF-upright decoding) remains the last hardware-verified GPU change at that release: RTX A4000, driver 580.196.07, TensorRT 11.2.1.2, CUDA 13.4.
 - **v0.7.1 is released** — aligns export tooling with upstream RF-DETR and repairs experimental LiteRT pose export; native runtime architecture is unchanged. The GPU pipeline was verified on real hardware at this release: both full pipeline builds and the four-combination parity suite pass on an RTX A4000 (TensorRT 11.2.1.2, CUDA 13.4, driver 580.196.07).
 - **v0.7.0 is released** — Phase 8: the exclusive LiteRT CPU backend for detection, pose and instance segmentation, direct `.tflite` export tooling, and a LiteRT CI build job. No change to the default ONNX Runtime path.
 - **v0.6.1 is released** — Phase 7 hardening (enforced clang-tidy, `rfdetr::cli`, `PROFILING`), the Colab GPU gate and the measured CPU profile. No behaviour change.
@@ -41,7 +42,7 @@ From the Known Issues table in [CHANGELOG.md](../CHANGELOG.md). Independent of e
   - Spec: [`features/2026-09-08-keypoint-schema/`](features/2026-09-08-keypoint-schema/)
 - [x] Add segmentation export to `deploy/export_executorch.py`
   - `--segmentation` now instantiates `RFDETRSeg*` and documents the third `masks` output.
-- [x] Add an output-path flag to `src/main.cpp`
+- [x] Add an output-path flag to `apps/inference_app.cpp`
   - `--output <path>` overrides `output_image.jpg` / `output_video.mp4` for either input kind.
 - [x] Verify and close the `.gitignore` item
   - `output_image.jpg` joined `output_video.mp4`; arbitrary `--output` paths are the user's own,
@@ -67,7 +68,7 @@ encoded path diverges up to `0.069` — entirely the JPEG decode (nvJPEG vs stb)
     saturates the cap
 - [x] Add `tests/unit/test_gpu_parity.cpp`
   - Follows `tests/unit/test_gpu_postprocess.cpp` for the `GTEST_SKIP()`-without-a-device pattern;
-    `SKIP_WITHOUT_GPU` and `MockDeviceBackend` lifted into `tests/unit/gpu_test_utils.hpp`
+    `SKIP_WITHOUT_GPU` and `MockDeviceBackend` lifted into `tests/support/gpu_test_utils.hpp`
 - [x] Add `tests/benchmark/bench_gpu_pipeline.cpp` and register it in `CMakeLists.txt`
   - Times preprocess (CPU and DALI), the H2D+D2H transfer, and segmentation postprocess (CPU and
     CUDA) separately; the H2D+infer+D2H stage is engine-bound and measured on the Phase 4 gate
@@ -186,7 +187,7 @@ Not started, each for a recorded reason. Reopening one is a decision, not a task
 | Batch size > 1 | Every tensor contract fixes batch 1, as the current code does |
 | GPU postprocessing for detection | 300×91 sigmoids and a threshold — not a bottleneck. Moving it costs a kernel launch plus a D2H round trip for no gain |
 | GPU postprocessing for keypoint | Cholesky-to-covariance maths and per-class keypoint mapping are branch-heavy; better on the CPU until profiling says otherwise |
-| GPU rendering | Drawing stays on the CPU (`src/media.cpp`) |
+| GPU rendering | Drawing stays on the CPU (`src/media/media.cpp`) |
 | ONNX Runtime CUDA execution provider | The backend registers none; the GPU pipeline requires `USE_TENSORRT=ON` |
 | Box-cropped masks | Masks are full-frame to match the CPU path. Cropping to the box and carrying the origin changes `rfdetr::media::Mask` and the drawing code |
 

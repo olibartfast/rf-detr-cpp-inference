@@ -2,11 +2,11 @@
 
 #ifdef USE_CUDA_POSTPROCESS
 
-#include "gpu_context.hpp"
-#include "rfdetr_types.hpp"
+#include "gpu/gpu_context.hpp"
 
 #include <cstdint>
 #include <memory>
+#include <rfdetr/rfdetr_types.hpp>
 #include <vector>
 
 namespace rfdetr::gpu {

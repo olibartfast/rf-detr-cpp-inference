@@ -3,7 +3,7 @@
 [![C++](https://img.shields.io/badge/language-C++20-blue.svg)](https://en.cppreference.com/w/cpp)
 [![CMake](https://img.shields.io/badge/build%20system-CMake-blue.svg)](https://cmake.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.7.2-blue.svg)](https://github.com/olibartfast/rf-detr-cpp-inference/releases/tag/v0.7.2)
+[![Version](https://img.shields.io/badge/version-0.7.3-blue.svg)](https://github.com/olibartfast/rf-detr-cpp-inference/releases/tag/v0.7.3)
 
 Object detection, instance segmentation, and keypoint inference with the
 [RF-DETR](https://github.com/roboflow/rf-detr) model, in C++20.
@@ -201,17 +201,17 @@ backend is CPU-only as shipped — are in
 | GoogleTest | 1.12.1 (auto-fetched) | tests |
 | Google Benchmark | 1.9.1 | `-DBENCHMARKS=ON` |
 
-**Python export tooling** (`deploy/requirements.txt`, Python 3.10+; a 3.11 venv is recommended):
+**Python export tooling** (`deploy/requirements.txt`, Python 3.11+ and PyTorch 2.5+):
 
 | Package | Pin | Provides |
 |---------|-----|----------|
-| `rfdetr[onnx]` | `==1.13.1` | `.onnx` export, ONNX opset 17 |
-| `rfdetr[executorch]` | `==1.13.1` | `.pte` export — resolves ExecuTorch 1.5.x, matching the pinned v1.5.1 runtime |
-| `rfdetr[litert]` | `==1.13.1` | Direct float32 `.tflite` export through litert-torch |
+| `rfdetr[onnx]` | `==1.14.1` | `.onnx` export, ONNX opset 17 |
+| `rfdetr[executorch]` | `==1.14.1` | `.pte` export — extra accepts ExecuTorch 1.5–1.6; install `executorch==1.5.1` to match the pinned v1.5.1 runtime |
+| `rfdetr[litert]` | `==1.14.1` | Direct float32 `.tflite` export through litert-torch |
 | `litert-torch` | `==0.10.0` | Pinned direct converter; pose uses the project Linear reshape adapter |
 | `pydantic` | `==2.11.7` | LiteRT export constraint compatible with the converter's typing-extensions requirement |
 | `backports.strenum` | `==1.2.8` | LiteRT transitive dependency with a declared Python range including the export interpreter |
-| `rfdetr[tensorrt]` | `==1.13.1` | in-process engine builds (`tensorrt` + `polygraphy`) |
+| `rfdetr[tensorrt]` | `==1.14.1` | in-process engine builds (`tensorrt` + `polygraphy`) |
 
 Install the complete LiteRT export environment with
 `python -m pip install -r deploy/requirements-litert.txt`; its Pydantic constraint prevents the
@@ -249,6 +249,7 @@ The handful you are likely to need. **The complete option list is in
 | `-DUSE_GPU_PIPELINE=ON/OFF` | `OFF` | CUDA preprocessing (nvJPEG + kernel) **and** CUDA postprocessing (TensorRT only) |
 | `-DUSE_DALI=ON/OFF` | `OFF` | DALI as the GPU preprocessor instead of the CUDA kernel; never both (configure error) |
 | `-DBENCHMARKS=ON/OFF` | `OFF` | Build the Google Benchmark targets |
+| `-DRFDETR_BUILD_TESTS=ON/OFF` | `ON` (top level) | Build tests, benchmarks and developer tools; `OFF` also skips GoogleTest discovery (default `OFF` when embedded) |
 | `-DPROFILING=ON/OFF` | `OFF` | Frame pointers + debug info on every target for `perf`/Valgrind call graphs |
 | `-DSANITIZERS=ON/OFF` | `OFF` | AddressSanitizer + UndefinedBehaviorSanitizer |
 | `-DWERROR=ON/OFF` | `OFF` | Treat compiler warnings as errors (what CI does) |

@@ -1,8 +1,8 @@
-#include "gpu_context.hpp"
+#include "gpu/gpu_context.hpp"
 
 #if defined(USE_CUDA_POSTPROCESS) || defined(USE_CUDA_PREPROCESS) || defined(USE_DALI)
 
-#include "cuda_check.hpp"
+#include "gpu/cuda_check.hpp"
 
 #include <cuda_runtime_api.h>
 #include <utility>

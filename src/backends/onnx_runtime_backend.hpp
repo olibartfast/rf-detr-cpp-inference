@@ -2,10 +2,9 @@
 
 #ifdef USE_ONNX_RUNTIME
 
-#include "inference_backend.hpp"
-
 #include <memory>
 #include <onnxruntime_cxx_api.h>
+#include <rfdetr/backends/inference_backend.hpp>
 
 namespace rfdetr::backend {
 

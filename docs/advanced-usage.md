@@ -128,9 +128,11 @@ conversion operators are unsupported. Shared CPU preprocessing/postprocessing re
 LiteRT requires no CUDA installation and cannot enable the TensorRT GPU pipeline flags.
 The staging helper supports Linux wheel targets; other platforms need a supplied SDK and are unverified.
 The `dockerfile.litert` image stages the same SDK and builds the CPU backend; see [Docker](docker.md).
-The experimental pose export helper adapts upstream's early keypoint refusal while preserving
-keypoint metadata, pixel-row sampling and the Linear reshape parity check. New exports require
-runtime validation; see [LiteRT export](export.md#litert-model-export).
+Upstream rfdetr 1.14.1 exports LiteRT keypoint models natively when `litert-torch>=0.12.0` is
+installed. This project pins `litert-torch` 0.10.0, so its experimental pose export helper still
+adapts upstream's early keypoint refusal while preserving keypoint metadata, pixel-row sampling
+and the Linear reshape parity check. New exports require runtime validation; see
+[LiteRT export](export.md#litert-model-export).
 
 Exports may carry embedded ONNX metadata or `.rfdetr.json` sidecars. Native backends keep their
 existing tensor checks and do not infer labels or task settings from that metadata.
@@ -212,6 +214,7 @@ extracts the C API libraries and headers from a pinned Triton container
 | `-DCMAKE_BUILD_TYPE=Release/Debug` | — | Build configuration |
 | `-DWERROR=ON/OFF` | `OFF` | Treat compiler warnings as errors (CI uses `ON`) |
 | `-DBENCHMARKS=ON/OFF` | `OFF` | Build the Google Benchmark targets |
+| `-DRFDETR_BUILD_TESTS=ON/OFF` | `ON` at top level, `OFF` when embedded | Build tests, benchmarks, developer tools and discover GoogleTest |
 | `-DPROFILING=ON/OFF` | `OFF` | Keep frame pointers and debug info on every target, so `perf`/Valgrind call graphs reach inside the library; combine with `Release` |
 | `-DSANITIZERS=ON/OFF` | `OFF` | AddressSanitizer + UndefinedBehaviorSanitizer |
 | `-DSTRICT_UBSAN=ON/OFF` | `OFF` | Stricter UBSan — Clang: `undefined,local-bounds,vptr,implicit-conversion`; GCC: `undefined,bounds-strict,vptr` |
@@ -278,13 +281,13 @@ every pin is overridable in place, and neither loader clobbers a value already s
 
 ```bash
 # CMake pins take -D
-cmake -S . -B build -DONNX_RUNTIME_VERSION=1.22.0
+cmake -S . -B build -DONNX_RUNTIME_VERSION=…
 # A TensorRT release ships for one CUDA series, so a TensorRT override usually needs both
-cmake -S . -B build -DTENSORRT_VERSION=10.14.1.48 -DCUDA_VERSION=13.0
+cmake -S . -B build -DTENSORRT_VERSION=… -DCUDA_VERSION=…
 
 # Shell-script pins take the environment
-TRITON_IMAGE=nvcr.io/nvidia/tritonserver:26.01-py3 ./scripts/fetch_dali.sh
-TENSORRT_VERSION=10.14.1.48 CUDA_VERSION=13.0 ./scripts/ci/stage_gpu_headers.sh
+TRITON_IMAGE=… ./scripts/fetch_dali.sh
+TENSORRT_VERSION=… CUDA_VERSION=… ./scripts/ci/stage_gpu_headers.sh
 ```
 
 Some coordinates are **derived**, not stored — do not add variables for them.
@@ -468,11 +471,11 @@ real hardware is a maintainer procedure, kept with the specs:
 
 ## Embedding the Library
 
-The CLI in `src/main.cpp` is a thin driver over `RFDETRInference`
-(`src/rfdetr_inference.hpp`). To use the library directly, fill in a `Config` and construct it:
+The CLI in `apps/inference_app.cpp` is a thin driver over `RFDETRInference`
+(`include/rfdetr/rfdetr_inference.hpp`). To use the library directly, fill in a `Config` and construct it:
 
 ```cpp
-#include "rfdetr_inference.hpp"
+#include <rfdetr/rfdetr_inference.hpp>
 
 Config config;
 config.resolution = 0;              // 0 = auto-detect from the model
@@ -498,9 +501,9 @@ the tests inject a fake backend.
 
 ### Config reference
 
-`Config` (`src/rfdetr_inference.hpp`) holds every inference setting. Some are reachable from the
-command line; the rest are set by editing `src/main.cpp`, or on your own `Config` when
-embedding. `src/main.cpp` leaves every field it does not override at its `Config` default, so
+`Config` (`include/rfdetr/rfdetr_inference.hpp`) holds every inference setting. Some are reachable from the
+command line; the rest are set by editing `apps/inference_app.cpp`, or on your own `Config` when
+embedding. `apps/inference_app.cpp` leaves every field it does not override at its `Config` default, so
 changing a default in the header is enough for the fields with no flag.
 
 | `Config` field | Default | CLI override |
@@ -527,8 +530,8 @@ The remaining fields have no flag:
 | `draw_uncertainty` | `false` | Draw uncertainty ellipses on keypoints |
 | `keypoint_color` | green `{0, 255, 0}` | Default keypoint color |
 
-The video driver's own knobs live in `VideoPipelineConfig` (`src/video_pipeline.hpp`) —
-`ring_buffer_size` (8) and `output_path` — and `src/main.cpp` sets them.
+The video driver's own knobs live in `VideoPipelineConfig` (`include/rfdetr/video_pipeline.hpp`) —
+`ring_buffer_size` (8) and `output_path` — and `apps/inference_app.cpp` sets them.
 
 ---
 

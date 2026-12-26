@@ -1,8 +1,8 @@
 #ifdef USE_LITERT
 
-#include "litert_backend.hpp"
+#include "backends/litert_backend.hpp"
 
-#include "litert_contract.hpp"
+#include "backends/litert_contract.hpp"
 
 #include <algorithm>
 #include <cstring>

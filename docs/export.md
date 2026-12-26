@@ -4,7 +4,7 @@ Follow the procedure listed at https://rfdetr.roboflow.com/learn/deploy/
 ## Requirements
 
 > [!IMPORTANT]
-> - Python version: **3.10+** (upstream `rfdetr` at the pinned version; Python 3.11 venv still recommended here)
+> - Python version: **3.11+** (required by upstream `rfdetr` 1.14.0+; PyTorch >= 2.5 and TorchVision >= 0.20)
 > - Starting with RF-DETR 1.6.0, the export extra was renamed: use `pip install rfdetr[onnx]`
 > - **Export package**: the `rfdetr[onnx]` pin in [`deploy/requirements.txt`](../deploy/requirements.txt) (`RFDETR_VERSION` in [`versions.env`](../versions.env))
 > - Starting with RF-DETR 1.7.0, ONNX exports use variant filenames (e.g. `rfdetr-medium.onnx`, `rfdetr-seg-medium.onnx`) instead of the generic `inference_model.onnx`
@@ -32,6 +32,44 @@ Follow the procedure listed at https://rfdetr.roboflow.com/learn/deploy/
 > - The rest of 1.11.0–1.11.2 is training, dataset, evaluation, threading and Python-side inference work (LoRA checkpoint loading, crowd-region mAP, `predict()` thread safety, `class_names` validation) with no bearing on an exported model.
 
 ### Upstream export changes
+
+The alignment to [RF-DETR 1.14.1](https://github.com/roboflow/rf-detr/releases/tag/1.14.1)
+(folding in [1.14.0](https://github.com/roboflow/rf-detr/releases/tag/1.14.0) and the skipped
+[1.13.2](https://github.com/roboflow/rf-detr/releases/tag/1.13.2) patch) keeps the default
+ImageNet preprocessing and raw boxes/class-logits/masks/keypoints contract for square models.
+Names, order, shapes, dtypes and opset 17 are unchanged.
+
+1.14.1 adds native LiteRT keypoint export when `litert-torch>=0.12.0` is installed. This project
+keeps its `litert-torch` 0.10.0 / `ai-edge-litert` 2.3.0 pins and the
+`deploy/litert_keypoint_export.py` Linear reshape adapter: 0.12.0 requires
+`ai-edge-litert>=2.5.0` (a native SDK bump) and its `litert-converter 0.7` has no Linux arm64
+wheel, while the adapter's private hooks are unchanged in 1.14.1. The `[executorch]` extra widens
+to `>=1.5,<1.7`; ExecuTorch 1.6 pins `torch==2.15.0`, and upstream still validates 1.5.1, so this
+project keeps `EXECUTORCH_VERSION=v1.5.1` and installs it explicitly in the export environment.
+Upstream also fixes ONNX export of a CUDA-configured model on a machine without CUDA, rejects
+unknown `write_export_metadata()` keywords, ignores COCO crowd regions in F1/precision/recall, and
+fixes training/resume and Kornia augmentation behaviour. Detection and segmentation `class_names`
+for `dataset_file="coco"` and `"o365"` are now indexed by category ID (91 entries for standard COCO
+instead of 80); this C++ application still uses its own label file, and the export metadata sidecar
+is not consumed here.
+
+1.14.0 is a minor release: non-square `(height, width)` resolution from construction through
+export, four-channel prediction, byte image transfer, full-step CUDA graph training, and TTA/WBF
+default changes. The C++ runtime contract is unchanged because none of these are consumed here:
+`Config::resolution` is scalar, the LiteRT contract requires square NCHW input, the DALI pipelines
+are square (432/576), and the C++ path is single-view RGB. The `deploy/` scripts keep exporting
+square models. Breaking Python requirements for `deploy/` are Python 3.11+, `torch>=2.5.0`,
+`torchvision>=0.20.0` and `supervision>=0.34.0`. The `[onnx]` extra drops its Python 3.10
+`onnxruntime` split. The `[tensorrt]` extra adds `onnxconverter-common`/`onnx` alongside
+TensorRT `<11.5`; the TensorRT exporter internals were split into modules without changing
+float32 I/O, and `trt_metadata=True` no longer overwrites a `<engine>.json` written by rfdetr 1.12
+or 1.13 (rename or remove it first). `write_export_metadata()` accepts only keywords `export()`
+accepts, and metadata sidecars are removed when conversion cannot publish new metadata.
+
+1.13.2 is a drop-in patch: Core ML Neural Engine query selection, keypoint checkpoint class names,
+HTTPS/SHA-256 COCO downloads, DDP evaluation sharding, 16-bit grayscale handling in calibration
+images, and a `query_indices` tensor added to Python `PostProcess` result dicts (Python-only;
+the exported tensors and their decoding are unchanged).
 
 The alignment to [RF-DETR 1.13.0](https://github.com/roboflow/rf-detr/releases/tag/1.13.0)
 (which also folds in the skipped [1.12.1](https://github.com/roboflow/rf-detr/releases/tag/1.12.1)
@@ -87,10 +125,10 @@ The 1.12.0 changes below still apply:
   change delegate coverage and required runtime operators, so verify new `.pte` files against
   the pinned native runtime rather than extending earlier parity measurements to them.
 - Direct LiteRT export uses pixel-row deformable-attention sampling. The experimental pose
-  helper adapts the 1.12.0 early keypoint rejection, retains real keypoint output metadata and
-  applies the existing Linear reshape check. The `_litert` exporter is unchanged in 1.13.0 and
-  1.13.1.
-  Detection and segmentation use upstream conversion.
+  helper adapts the early keypoint rejection when `litert-torch` is older than 0.12.0, retains
+  real keypoint output metadata and applies the existing Linear reshape check. Upstream 1.14.1
+  accepts keypoint models natively from 0.12.0, but this project still pins 0.10.0 with the
+  helper. Detection and segmentation use upstream conversion.
 
 New Python inference/streaming APIs, TTA and optional INT8 exports do not add C++ runtime
 features. Compatibility of regenerated models must be established by the alignment's real-model
@@ -270,8 +308,8 @@ through the ExecuTorch backend (`-DUSE_EXECUTORCH=ON`).
 
 ```bash
 source scripts/versions.sh   # exports RFDETR_VERSION and EXECUTORCH_VERSION
-pip install "rfdetr[executorch]==${RFDETR_VERSION}"
-pip show executorch   # confirm the runtime version it resolved
+pip install "rfdetr[executorch]==${RFDETR_VERSION}" "executorch==${EXECUTORCH_VERSION#v}"
+pip show executorch   # confirm the pinned runtime version was installed
 ```
 
 `deploy/export_executorch.py` passes an explicit `output_name`, preserving names such as
@@ -279,15 +317,16 @@ pip show executorch   # confirm the runtime version it resolved
 `rfdetr-medium_xnnpack.pte` for the default delegate.
 
 > [!IMPORTANT]
-> Since rfdetr 1.13.0 the `[executorch]` extra pins one ExecuTorch minor and a matching torch
-> range. `EXECUTORCH_VERSION` in [`versions.env`](../versions.env) is kept on the release
-> upstream validates, so the exporter and the C++ runtime finally share one version. Install that
-> exact version into the venv (`executorch==${EXECUTORCH_VERSION#v}`) rather than relying on the
-> range.
+> Since rfdetr 1.14.1 the `[executorch]` extra accepts `executorch>=1.5,<1.7`, so a plain install
+> can resolve ExecuTorch 1.6.0 (which pins `torch==2.15.0`). `EXECUTORCH_VERSION` in
+> [`versions.env`](../versions.env) stays on v1.5.1 — the release upstream validates the extra
+> against — and the exporter and the C++ runtime must share one ExecuTorch release. Install that
+> exact version alongside the extra (`executorch==${EXECUTORCH_VERSION#v}`) rather than relying on
+> the range.
 >
-> That ExecuTorch release adds PTE schema and extended-header checks, so a `.pte` from one
-> release may not load on a runtime from another. Re-export after any pin change and run the
-> alignment's native check. Results matched the ONNX export to 1e-6 on earlier releases; see
+> ExecuTorch 1.5 adds PTE schema and extended-header checks, so a `.pte` from one release may not
+> load on a runtime from another. Re-export after any pin change and run the alignment's native
+> check. Results matched the ONNX export to 1e-6 on earlier releases; see
 > [the 1.11.2 record](../specs/features/2026-10-06-rfdetr-1.11.2-alignment/validation.md).
 > Run the export with the venv activated: ExecuTorch calls the `flatc` binary installed in the
 > venv's `bin/`, and fails with `No such file or directory: 'flatc'` when that is not on `PATH`.
@@ -418,15 +457,18 @@ litert-torch. Keep its default model resolution or set `--input_size` to a suppo
 Use `--output_name` to override the filename stem. Unlike the ONNX-to-TFLite conversion route,
 this direct export preserves NCHW input and needs no custom ONNX operator kernels.
 
-The [upstream LiteRT contract](https://github.com/roboflow/rf-detr/blob/1.13.1/docs/exports/litert.md)
+The [upstream LiteRT contract](https://github.com/roboflow/rf-detr/blob/1.14.1/docs/exports/litert.md)
 is fixed float32 input `[1,3,H,H]` with the same ImageNet normalization as other backends;
 positional outputs are normalized cxcywh boxes, class logits and optional NQHW mask logits.
 The C++ backend validates these shapes before compilation. Quantized inputs/outputs, GPU/NPU delegates, dynamic shapes and batch sizes above 1 are unsupported.
-For pose, use this project's `deploy/export_litert.py --keypoint` helper. Upstream now rejects keypoints before conversion because of the keypoint head's rank-4 matrix
-multiplication. The helper bypasses that refusal only inside its export context, keeps the
-upstream pixel-row sampling conversion and keypoint metadata, and reshapes Linear inputs to
-rank 2 and restores their output shape in the private export copy; weights and live models are
-unchanged. Before conversion it checks the full model's eager outputs at `atol=rtol=1e-5`.
+For pose, use this project's `deploy/export_litert.py --keypoint` helper. Upstream 1.14.1 accepts
+keypoint models when `litert-torch>=0.12.0`, which needs `ai-edge-litert>=2.5.0` and whose
+`litert-converter 0.7` has no Linux arm64 wheel. This project pins `litert-torch 0.10.0` and
+`ai-edge-litert 2.3.0`, so the helper still bypasses upstream's older-converter refusal only
+inside its export context, keeps the upstream pixel-row sampling conversion and keypoint metadata,
+and reshapes Linear inputs to rank 2 and restores their output shape in the private export copy;
+weights and live models are unchanged. Before conversion it checks the full model's eager outputs
+at `atol=rtol=1e-5`.
 The runtime consumes the same keypoint tensor contract as the other backends. The exported
 filename follows the upstream variant name; `--output_name` can override it.
 
@@ -451,11 +493,11 @@ Requires `pip install "rfdetr[tensorrt]==${RFDETR_VERSION}"` (after `source scri
 
 In 1.10.0 the default filename records the resolved precision, for example
 `rfdetr-medium_fp16.trt`. Pass `output_name="model"` when an exact `model.trt` path is required.
-The repository's `export_trt.sh` remains explicit through `trtexec --saveEngine`.
+The repository's `scripts/export_trt.sh <model.onnx> [output.engine]` remains explicit through `trtexec --saveEngine`.
 
 Note that `[tensorrt]` no longer installs `pycuda` as of 1.9.0 — that moved to the separate `[tensorrt-bench]` extra and is only needed for `TRTInference`'s async benchmarking mode. The standard export-to-engine path is unaffected.
 
-The `trtexec` recipes below remain valid and are what `export_trt.sh` in this repo uses; prefer them when you want to build an engine on a machine without the Python package installed.
+The `trtexec` recipes below remain valid and are what `scripts/export_trt.sh` in this repo uses; prefer them when you want to build an engine on a machine without the Python package installed.
 
 ### Detection or Segmentation Models
 

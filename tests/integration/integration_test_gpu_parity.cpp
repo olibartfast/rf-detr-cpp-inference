@@ -18,8 +18,6 @@
 // Needs a real TensorRT engine; skips otherwise. A DALI build also needs a
 // checked-in .dali pipeline at the engine's resolution (432 or 576).
 
-#include "rfdetr_inference.hpp"
-
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -27,7 +25,9 @@
 #include <fstream>
 #include <gtest/gtest.h>
 #include <iostream>
+#include <limits>
 #include <memory>
+#include <rfdetr/rfdetr_inference.hpp>
 #include <string>
 #include <vector>
 
@@ -115,10 +115,6 @@ Results run_combo(const std::filesystem::path &model, const std::filesystem::pat
     return out;
 }
 
-void expect_same_count(const Results &a, const Results &b, const char *what) {
-    ASSERT_EQ(a.scores.size(), b.scores.size()) << what << ": detection counts differ";
-}
-
 /// What one comparison may differ by. Box centres are bounded in pixels of the
 /// original image.
 struct Tolerance {
@@ -142,23 +138,47 @@ Tolerance preprocess_tolerance(int orig_w, int orig_h) {
 }
 
 void expect_parity(const Results &ref, const Results &other, const char *what, const Tolerance &tol) {
-    expect_same_count(ref, other, what);
+    ASSERT_EQ(ref.scores.size(), other.scores.size()) << what << ": detection counts differ";
     double max_score = 0.0;
     float max_centre = 0.0F;
     double min_iou = 1.0;
+    // Compare detection sets, not output order: near-tied scores can reorder
+    // after GPU-preprocess rounding (the gate's own rule). Match each reference
+    // detection to the nearest unmatched detection of the same class.
+    std::vector<bool> matched(other.scores.size(), false);
     for (size_t i = 0; i < ref.scores.size(); ++i) {
         SCOPED_TRACE(std::string(what) + " detection " + std::to_string(i));
+        size_t best = other.scores.size();
+        float best_distance = std::numeric_limits<float>::infinity();
+        for (size_t j = 0; j < other.scores.size(); ++j) {
+            if (matched[j] || other.class_ids[j] != ref.class_ids[i]) {
+                continue;
+            }
+            const float dx = std::abs((ref.boxes[i].x_min + ref.boxes[i].x_max) / 2.0F -
+                                      (other.boxes[j].x_min + other.boxes[j].x_max) / 2.0F);
+            const float dy = std::abs((ref.boxes[i].y_min + ref.boxes[i].y_max) / 2.0F -
+                                      (other.boxes[j].y_min + other.boxes[j].y_max) / 2.0F);
+            if (dx + dy < best_distance) {
+                best_distance = dx + dy;
+                best = j;
+            }
+        }
+        EXPECT_LT(best, other.scores.size()) << what << ": no unmatched detection with class id " << ref.class_ids[i];
+        if (best == other.scores.size()) {
+            continue;
+        }
+        matched[best] = true;
         const float dx = std::abs((ref.boxes[i].x_min + ref.boxes[i].x_max) / 2.0F -
-                                  (other.boxes[i].x_min + other.boxes[i].x_max) / 2.0F);
+                                  (other.boxes[best].x_min + other.boxes[best].x_max) / 2.0F);
         const float dy = std::abs((ref.boxes[i].y_min + ref.boxes[i].y_max) / 2.0F -
-                                  (other.boxes[i].y_min + other.boxes[i].y_max) / 2.0F);
-        const double iou = mask_iou(ref.masks[i], other.masks[i]);
-        max_score = std::max(max_score, static_cast<double>(std::abs(ref.scores[i] - other.scores[i])));
+                                  (other.boxes[best].y_min + other.boxes[best].y_max) / 2.0F);
+        const double iou = mask_iou(ref.masks[i], other.masks[best]);
+        max_score = std::max(max_score, static_cast<double>(std::abs(ref.scores[i] - other.scores[best])));
         max_centre = std::max({max_centre, dx, dy});
         min_iou = std::min(min_iou, iou);
 
-        EXPECT_EQ(ref.class_ids[i], other.class_ids[i]);
-        EXPECT_NEAR(ref.scores[i], other.scores[i], tol.score);
+        EXPECT_EQ(ref.class_ids[i], other.class_ids[best]);
+        EXPECT_NEAR(ref.scores[i], other.scores[best], tol.score);
         EXPECT_LE(dx, tol.centre_px);
         EXPECT_LE(dy, tol.centre_px);
         EXPECT_GE(iou, tol.mask_iou_min) << what << ": mask IoU too low";
