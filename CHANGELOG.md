@@ -5,6 +5,8 @@ Validation records live in `specs/features/`, not here.
 
 ## [Unreleased]
 
+## [v0.7.3] - 2026-12-27
+
 ### Added
 - Root `VERSION` file as the project version source, read by CMake and checked against the latest `CHANGELOG.md` release plus `vcpkg.json`, the README badge/link and `specs/tech-stack.md` by `scripts/check_version_sync.sh`.
 
@@ -180,7 +182,8 @@ Validation records live in `specs/features/`, not here.
 ## [v0.1.0] - 2026-02-14
 - Initial release.
 
-[Unreleased]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.7.2...develop
+[Unreleased]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.7.3...develop
+[v0.7.3]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.7.2...v0.7.3
 [v0.7.2]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.7.1...v0.7.2
 [v0.7.1]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.7.0...v0.7.1
 [v0.7.0]: https://github.com/olibartfast/rf-detr-cpp-inference/compare/v0.6.1...v0.7.0
