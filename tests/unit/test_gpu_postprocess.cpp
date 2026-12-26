@@ -10,7 +10,6 @@
 #include "gpu/gpu_context.hpp"
 #include "gpu_test_utils.hpp"
 #include "mock_backend.hpp"
-#include "rfdetr_inference.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -21,6 +20,7 @@
 #include <memory>
 #include <numeric>
 #include <random>
+#include <rfdetr/rfdetr_inference.hpp>
 #include <string>
 #include <vector>
 

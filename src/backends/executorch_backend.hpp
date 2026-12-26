@@ -2,11 +2,10 @@
 
 #ifdef USE_EXECUTORCH
 
-#include "inference_backend.hpp"
-
 #include <executorch/extension/module/module.h>
 #include <executorch/extension/tensor/tensor.h>
 #include <memory>
+#include <rfdetr/backends/inference_backend.hpp>
 
 namespace rfdetr::backend {
 

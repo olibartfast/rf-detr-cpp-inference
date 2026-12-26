@@ -105,13 +105,13 @@ hardcode a version anywhere else.
 ## Code Quality
 - **Mandatory pre-commit / pre-push gate:** before every `git commit` and again before every `git push`, run the cppcheck and lint commands below (clang-format check, clang-tidy, cppcheck — the same checks as the `lint.yml` jobs) and fix every finding. Do not commit or push while any of them fails. If a tool is not installed or cannot run on the current machine, record it as `UNRUN` with the exact reason in the commit message or PR description, never as passing. `pre-commit run --all-files` covers clang-format and cppcheck but **not** clang-tidy, so it does not satisfy this rule on its own.
 - Version pin sync: `./scripts/check_version_sync.sh`
-- Format check: `find src tests -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 --dry-run --Werror`
-- Format apply: `find src tests -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 -i`
+- Format check: `find include src apps tests -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 --dry-run --Werror`
+- Format apply: `find include src apps tests -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 -i`
 - Clang-tidy: 
   `cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`
-  `find src -name '*.cpp' ! -name 'tensorrt_backend.cpp' | xargs clang-tidy-18 -p build` (same exclusion as `lint.yml`; the default configure has no TensorRT headers). `.clang-tidy` sets `WarningsAsErrors: '*'`, so any finding exits non-zero and fails CI. Suppress only with a line-scoped `// NOLINT(<check>)` plus its reason, never a blanket disable
+  `find include src apps -name '*.cpp' ! -name 'tensorrt_backend.cpp' | xargs clang-tidy-18 -p build` (same exclusion as `lint.yml`; the default configure has no TensorRT headers). `.clang-tidy` sets `WarningsAsErrors: '*'`, so any finding exits non-zero and fails CI. Suppress only with a line-scoped `// NOLINT(<check>)` plus its reason, never a blanket disable
 - `./scripts/scoreboard.sh` (the delegated-work gate) runs format, build and tests but **not** clang-tidy or cppcheck; run those separately.
-- Cppcheck: `cppcheck --enable=all --check-level=exhaustive --std=c++20 --suppress=missingIncludeSystem --suppress=unmatchedSuppression --suppress=unusedFunction --error-exitcode=1 -I src src/`
+- Cppcheck: `cppcheck --enable=all --check-level=exhaustive --std=c++20 --suppress=missingIncludeSystem --suppress=unmatchedSuppression --suppress=unusedFunction --error-exitcode=1 -I include -I src -I apps include/ src/ apps/`
 - Cppcheck uses exhaustive analysis so `--enable=all` does not fail on the normal branch-analysis budget notice in newer versions. No diagnostic class is disabled.
 - Strict warnings (CI): `-DWERROR=ON` at configure time
 - The `lint.yml` jobs pin `ubuntu-24.04` and install `clang-format-18` / `clang-tidy-18` explicitly: this repo pins clang 18, while `ubuntu-latest` (Ubuntu 26.04 since October 2026) ships clang 20/21/22 only. The install step fails the job if the pinned tools are unavailable, so the gate can never silently run a different clang or be skipped. `lint.yml` also runs on `v*` tags, so every release tag is linted.
@@ -308,7 +308,7 @@ Answer each of these from the upstream diff, in writing. The answers decide the 
 
 | Question | If yes |
 |----------|--------|
-| Do exported model **inputs** change (shape, dtype, normalisation, resolution)? | CPU preprocessing (`src/media.cpp`) and the DALI pipelines (`data/dali/`) both move — see [specs/gpu-pipeline.md](specs/gpu-pipeline.md) rules 1 and 2 |
+| Do exported model **inputs** change (shape, dtype, normalisation, resolution)? | CPU preprocessing (`src/media/media.cpp`) and the DALI pipelines (`data/dali/`) both move — see [specs/gpu-pipeline.md](specs/gpu-pipeline.md) rules 1 and 2 |
 | Do exported **outputs** change (order, count, shape, semantics)? | `validate_output_order()` in each backend, and every postprocess path, including `src/gpu/rfdetr_postprocess.cu` |
 | Do required **runtime operators** change? | ExecuTorch delegate/kernel selection — see the `EXECUTORCH_BUILD_KERNELS_OPTIMIZED` note in `AGENTS.md`; ONNX opset in `docs/export.md` |
 | Do the **public Python APIs** used by `deploy/` change? | `deploy/export_onnx.py`, `deploy/export_executorch.py` |
@@ -319,7 +319,7 @@ Answer each of these from the upstream diff, in writing. The answers decide the 
 If postprocessing changes at all: the CPU implementation and its CUDA mirror are two
 implementations of **one** contract ([specs/mission.md](specs/mission.md), architectural
 commitments). Fixing one alone is the failure mode this rule exists to prevent. Check
-`src/media.cpp`, `src/processing_utils.cpp`, and `src/gpu/rfdetr_postprocess.cu` together.
+`src/media/media.cpp`, `src/core/processing_utils.cpp`, and `src/gpu/rfdetr_postprocess.cu` together.
 
 #### Step 3 — Update the pins
 
@@ -328,7 +328,7 @@ commitments). Fixing one alone is the failure mode this rule exists to prevent. 
 | `rfdetr[onnx]` version | `deploy/requirements.txt` — the only pinned pip requirement |
 | Version statement | `RFDETR_VERSION` in `versions.env` (restated in `deploy/requirements.txt` and the README tables; `check_version_sync.sh` verifies both) |
 | Export guidance | `docs/export.md` |
-| Any container tag that moves with it | `scripts/fetch_dali.sh`, `scripts/generate_dali_pipelines.sh`, `export_trt.sh` — the same tag lives in all three |
+| Any container tag that moves with it | `scripts/fetch_dali.sh`, `scripts/generate_dali_pipelines.sh`, `scripts/export_trt.sh` — the same tag lives in all three |
 
 #### Step 4 — Documentation, mandatory
 

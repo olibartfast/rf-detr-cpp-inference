@@ -24,4 +24,4 @@ Checks: >
   -modernize-use-auto
 
 WarningsAsErrors: '*'
-HeaderFilterRegex: 'src/.*'
+HeaderFilterRegex: '(include|src|apps)/.*'

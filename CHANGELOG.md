@@ -7,6 +7,8 @@ Validation records live in `specs/features/`, not here.
 
 ### Changed
 - Export tooling aligned with [RF-DETR 1.14.1](https://github.com/roboflow/rf-detr/releases/tag/1.14.1), including [1.14.0](https://github.com/roboflow/rf-detr/releases/tag/1.14.0) and [1.13.2](https://github.com/roboflow/rf-detr/releases/tag/1.13.2); Python 3.11+ is now required for export, and the exported tensor contract is unchanged.
+- Project layout modernized: public headers under `include/rfdetr/` with legacy forwarding shims, responsibility-based source folders, `apps/` and `tools/`, per-area CMake files with `RFDETR_BUILD_TESTS`, and unchanged `build/<target>` artifact paths.
+
 
 ## [v0.7.2] - 2026-12-12
 

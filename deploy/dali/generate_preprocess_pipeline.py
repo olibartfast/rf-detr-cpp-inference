@@ -6,7 +6,7 @@ Two variants, matching rfdetr::gpu::DaliPreprocessor::Source:
   encoded  external_source IMAGE (cpu, uint8, ndim=1) -> GPU decode -> resize -> normalize
   frame    external_source FRAME (gpu, uint8, HWC)    -> BGR->RGB   -> resize -> normalize
 
-Both reproduce rfdetr::media::preprocess_bgr_image (src/media.cpp). Read the
+Both reproduce rfdetr::media::preprocess_bgr_image (src/media/media.cpp). Read the
 notes below before changing anything here: three of the four steps differ from
 the YOLO pipelines this was adapted from, and each difference is silent.
 
@@ -36,7 +36,7 @@ from pathlib import Path
 
 from nvidia.dali import fn, pipeline_def, types
 
-# Defaults mirror the Config struct in src/rfdetr_inference.hpp.
+# Defaults mirror the Config struct in include/rfdetr/rfdetr_inference.hpp.
 DEFAULT_MEAN = (0.485, 0.456, 0.406)
 DEFAULT_STD = (0.229, 0.224, 0.225)
 

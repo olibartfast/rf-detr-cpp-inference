@@ -1,4 +1,4 @@
-#include "jpeg_decoder.hpp"
+#include "gpu/jpeg_decoder.hpp"
 
 #ifdef USE_CUDA_PREPROCESS
 

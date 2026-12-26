@@ -24,7 +24,7 @@
 #include "gpu/rfdetr_preprocess.hpp"
 #endif
 #ifdef USE_CUDA_POSTPROCESS
-#include "gpu_test_utils.hpp"
+#include "mock_device_backend.hpp"
 #endif
 
 #include <array>

@@ -42,7 +42,7 @@ From the Known Issues table in [CHANGELOG.md](../CHANGELOG.md). Independent of e
   - Spec: [`features/2026-09-08-keypoint-schema/`](features/2026-09-08-keypoint-schema/)
 - [x] Add segmentation export to `deploy/export_executorch.py`
   - `--segmentation` now instantiates `RFDETRSeg*` and documents the third `masks` output.
-- [x] Add an output-path flag to `src/main.cpp`
+- [x] Add an output-path flag to `apps/inference_app.cpp`
   - `--output <path>` overrides `output_image.jpg` / `output_video.mp4` for either input kind.
 - [x] Verify and close the `.gitignore` item
   - `output_image.jpg` joined `output_video.mp4`; arbitrary `--output` paths are the user's own,
@@ -68,7 +68,7 @@ encoded path diverges up to `0.069` — entirely the JPEG decode (nvJPEG vs stb)
     saturates the cap
 - [x] Add `tests/unit/test_gpu_parity.cpp`
   - Follows `tests/unit/test_gpu_postprocess.cpp` for the `GTEST_SKIP()`-without-a-device pattern;
-    `SKIP_WITHOUT_GPU` and `MockDeviceBackend` lifted into `tests/unit/gpu_test_utils.hpp`
+    `SKIP_WITHOUT_GPU` and `MockDeviceBackend` lifted into `tests/support/gpu_test_utils.hpp`
 - [x] Add `tests/benchmark/bench_gpu_pipeline.cpp` and register it in `CMakeLists.txt`
   - Times preprocess (CPU and DALI), the H2D+D2H transfer, and segmentation postprocess (CPU and
     CUDA) separately; the H2D+infer+D2H stage is engine-bound and measured on the Phase 4 gate
@@ -187,7 +187,7 @@ Not started, each for a recorded reason. Reopening one is a decision, not a task
 | Batch size > 1 | Every tensor contract fixes batch 1, as the current code does |
 | GPU postprocessing for detection | 300×91 sigmoids and a threshold — not a bottleneck. Moving it costs a kernel launch plus a D2H round trip for no gain |
 | GPU postprocessing for keypoint | Cholesky-to-covariance maths and per-class keypoint mapping are branch-heavy; better on the CPU until profiling says otherwise |
-| GPU rendering | Drawing stays on the CPU (`src/media.cpp`) |
+| GPU rendering | Drawing stays on the CPU (`src/media/media.cpp`) |
 | ONNX Runtime CUDA execution provider | The backend registers none; the GPU pipeline requires `USE_TENSORRT=ON` |
 | Box-cropped masks | Masks are full-frame to match the CPU path. Cropping to the box and carrying the origin changes `rfdetr::media::Mask` and the drawing code |
 

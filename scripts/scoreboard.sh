@@ -15,7 +15,7 @@ fail() { echo "SCOREBOARD: FAIL ($1)"; exit 1; }
 echo "== format =="
 CF=$(command -v clang-format-18 || command -v clang-format || true)
 [ -n "$CF" ] || fail "clang-format not found; install clang-format-18"
-files=$(find src tests -name '*.cpp' -o -name '*.hpp')
+files=$(find include src apps tests -name '*.cpp' -o -name '*.hpp')
 # shellcheck disable=SC2086
 "$CF" --dry-run --Werror $files || fail "clang-format"
 

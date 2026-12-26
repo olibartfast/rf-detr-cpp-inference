@@ -1,8 +1,8 @@
-#include "rfdetr_postprocess.hpp"
+#include "gpu/rfdetr_postprocess.hpp"
 
 #ifdef USE_CUDA_POSTPROCESS
 
-#include "cuda_check.hpp"
+#include "gpu/cuda_check.hpp"
 
 #include <cub/cub.cuh>
 

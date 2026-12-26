@@ -18,8 +18,6 @@
 // Needs a real TensorRT engine; skips otherwise. A DALI build also needs a
 // checked-in .dali pipeline at the engine's resolution (432 or 576).
 
-#include "rfdetr_inference.hpp"
-
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -28,6 +26,7 @@
 #include <gtest/gtest.h>
 #include <iostream>
 #include <memory>
+#include <rfdetr/rfdetr_inference.hpp>
 #include <string>
 #include <vector>
 

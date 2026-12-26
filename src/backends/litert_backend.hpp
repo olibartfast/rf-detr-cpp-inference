@@ -1,6 +1,6 @@
 #pragma once
 
-#include "inference_backend.hpp"
+#include <rfdetr/backends/inference_backend.hpp>
 
 namespace rfdetr::backend {
 

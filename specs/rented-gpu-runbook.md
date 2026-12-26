@@ -13,7 +13,7 @@ it*.
 ## What a rented hour actually buys you today
 
 **Running `run_gate.sh` is not passing the gate.** `tests/data/gpu_parity/` does not exist and
-`src/main.cpp` has no output-path flag — roadmap Phases 2 and 1 — so the tolerances the gate is
+`apps/inference_app.cpp` has no output-path flag — roadmap Phases 2 and 1 — so the tolerances the gate is
 built around (preprocessed tensor `max |Δ| ≤ 2e-2`, scores within `1e-3`, box centres within 1 px,
 mask IoU ≥ 0.999) have nothing to compare against. The script reports them `UNRUN`.
 

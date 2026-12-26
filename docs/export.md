@@ -493,11 +493,11 @@ Requires `pip install "rfdetr[tensorrt]==${RFDETR_VERSION}"` (after `source scri
 
 In 1.10.0 the default filename records the resolved precision, for example
 `rfdetr-medium_fp16.trt`. Pass `output_name="model"` when an exact `model.trt` path is required.
-The repository's `export_trt.sh` remains explicit through `trtexec --saveEngine`.
+The repository's `scripts/export_trt.sh <model.onnx> [output.engine]` remains explicit through `trtexec --saveEngine`.
 
 Note that `[tensorrt]` no longer installs `pycuda` as of 1.9.0 — that moved to the separate `[tensorrt-bench]` extra and is only needed for `TRTInference`'s async benchmarking mode. The standard export-to-engine path is unaffected.
 
-The `trtexec` recipes below remain valid and are what `export_trt.sh` in this repo uses; prefer them when you want to build an engine on a machine without the Python package installed.
+The `trtexec` recipes below remain valid and are what `scripts/export_trt.sh` in this repo uses; prefer them when you want to build an engine on a machine without the Python package installed.
 
 ### Detection or Segmentation Models
 

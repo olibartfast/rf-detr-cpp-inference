@@ -1,7 +1,7 @@
 #include "backends/litert_contract.hpp"
 
 #ifdef USE_LITERT
-#include "backends/inference_backend.hpp"
+#include <rfdetr/backends/inference_backend.hpp>
 #endif
 
 #include <gtest/gtest.h>

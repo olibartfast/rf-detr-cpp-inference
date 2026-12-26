@@ -2,13 +2,12 @@
 
 #ifdef USE_TENSORRT
 
-#include "inference_backend.hpp"
-
 #include <NvInfer.h>
 #include <NvInferVersion.h>
 #include <NvOnnxParser.h>
 #include <cuda_runtime_api.h>
 #include <memory>
+#include <rfdetr/backends/inference_backend.hpp>
 
 // Only TensorRT 11 (TENSORRT_VERSION in versions.env) is supported.
 #if NV_TENSORRT_MAJOR < 11
