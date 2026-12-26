@@ -13,6 +13,8 @@ rfdetr_apply_build_flags(rfdetr_cli)
 target_include_directories(rfdetr_cli PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
 )
+# The CLI validates backend and GPU flags against the compiled-in features.
+target_link_libraries(rfdetr_cli PRIVATE rfdetr_features)
 
 # --- Main Application ---
 add_executable(inference_app inference_app.cpp)

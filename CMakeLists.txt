@@ -298,6 +298,17 @@ if(USE_TENSORRT)
 endif()
 
 # --- Targets ----------------------------------------------------------------
+# Backend/pipeline feature macros are usage requirements of every project
+# target that branches on them (library, CLI parser, app and tests), not only
+# of the library. Keep them in one internal interface target.
+add_library(rfdetr_features INTERFACE)
+foreach(_feature USE_ONNX_RUNTIME USE_TENSORRT USE_EXECUTORCH USE_LITERT
+                  USE_CUDA_PREPROCESS USE_CUDA_POSTPROCESS USE_DALI)
+    if(${_feature})
+        target_compile_definitions(rfdetr_features INTERFACE ${_feature})
+    endif()
+endforeach()
+
 add_subdirectory(src)
 add_subdirectory(apps)
 
