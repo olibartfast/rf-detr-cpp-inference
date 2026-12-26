@@ -95,7 +95,12 @@ if(USE_LITERT)
     target_link_libraries(rfdetr_inference_lib PRIVATE Deps::LiteRT)
 endif()
 if(USE_EXECUTORCH)
-    target_link_libraries(rfdetr_inference_lib PRIVATE Deps::ExecuTorch)
+    # These three targets must stay PUBLIC even though rfdetr_inference_lib is a static library:
+    # ExecuTorch expresses the required --whole-archive registration of its runtime, ops library
+    # and delegate through INTERFACE_LINK_OPTIONS, and CMake drops a PRIVATE dependency's link
+    # options when propagating a static library to its consumers. Without them the XnnpackBackend
+    # and aten kernels never self-register, so .pte inference fails at runtime.
+    target_link_libraries(rfdetr_inference_lib PUBLIC Deps::ExecuTorch)
 
     # Exactly one op library may be linked: each registers its kernels from a static initializer,
     # and a second registration of the same op aborts the runtime at startup.
@@ -107,9 +112,9 @@ if(USE_EXECUTORCH)
     # (portable registers addmm.out/mm.out but no linear.out). Without it such a program fails at
     # load with a missing-operator error.
     if(TARGET optimized_native_cpu_ops_lib)
-        target_link_libraries(rfdetr_inference_lib PRIVATE optimized_native_cpu_ops_lib)
+        target_link_libraries(rfdetr_inference_lib PUBLIC optimized_native_cpu_ops_lib)
     else()
-        target_link_libraries(rfdetr_inference_lib PRIVATE portable_ops_lib)
+        target_link_libraries(rfdetr_inference_lib PUBLIC portable_ops_lib)
         message(WARNING
             "ExecuTorch prefix has no optimized_native_cpu_ops_lib; falling back to portable_ops_lib. "
             "A .pte exported by rfdetr >= 1.9.1 will fail to load (aten::linear.out is unregistered). "
@@ -119,7 +124,7 @@ if(USE_EXECUTORCH)
     # The delegate library must be linked for its backend to self-register with the ExecuTorch
     # runtime; without it a .pte exported for that delegate fails at run time, not link time.
     if(EXECUTORCH_DELEGATE STREQUAL "xnnpack")
-        target_link_libraries(rfdetr_inference_lib PRIVATE xnnpack_backend)
+        target_link_libraries(rfdetr_inference_lib PUBLIC xnnpack_backend)
     endif()
 endif()
 
