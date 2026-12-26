@@ -54,6 +54,48 @@ expect_all() {
 # Escape a version so it is a literal inside an extended regex.
 lit() { printf '%s' "$1" | sed -e 's/[][\.*^$+?(){}|/]/\\&/g'; }
 
+echo "Checking project version:"
+
+# --- Project version (root VERSION coupled with CHANGELOG and restatements) ---
+version_file="${repo_root}/VERSION"
+if [[ ! -f "${version_file}" ]]; then
+    printf '  MISSING %-26s %-28s %s\n' "PROJECT_VERSION" "<missing>" "VERSION"
+    failures=$((failures + 1))
+else
+    project_version="$(tr -d '[:space:]' < "${version_file}")"
+    if [[ ! "${project_version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        printf '  INVALID %-26s %-28s %s\n' "PROJECT_VERSION" "${project_version:-<empty>}" "VERSION"
+        failures=$((failures + 1))
+    else
+        printf '  ok      %-26s %-28s %s\n' "PROJECT_VERSION" "${project_version}" "VERSION"
+
+        changelog_version="$(grep -m1 -E '^## \[v[0-9]+\.[0-9]+\.[0-9]+\]' "${repo_root}/CHANGELOG.md" \
+            | sed -E 's/^## \[v([^]]+)\].*/\1/')"
+        if [[ -z "${changelog_version}" ]]; then
+            printf '  MISSING %-26s %-28s %s\n' "CHANGELOG release" "<none>" "CHANGELOG.md"
+            failures=$((failures + 1))
+        elif [[ "${changelog_version}" == "${project_version}" ]]; then
+            printf '  ok      %-26s %-28s %s\n' "CHANGELOG release" "${changelog_version}" "CHANGELOG.md"
+        else
+            printf '  DRIFT   %-26s %-28s %s\n' "CHANGELOG release" "${project_version}" "CHANGELOG.md"
+            printf '          latest released heading is v%s, VERSION says %s\n' \
+                "${changelog_version}" "${project_version}"
+            failures=$((failures + 1))
+        fi
+
+        expect VERSION "PROJECT_VERSION" "${project_version}" "^$(lit "${project_version}")$"
+        expect vcpkg.json "PROJECT_VERSION" "${project_version}" \
+            "^  \"version-string\": \"$(lit "${project_version}")\",$"
+        expect README.md "PROJECT_VERSION badge" "${project_version}" \
+            "img\.shields\.io/badge/version-$(lit "${project_version}")-blue\.svg"
+        expect README.md "PROJECT_VERSION link" "${project_version}" \
+            "/releases/tag/v$(lit "${project_version}")\)"
+        expect specs/tech-stack.md "PROJECT_VERSION" "${project_version}" \
+            "file declares \`$(lit "${project_version}")\`"
+    fi
+fi
+
+echo
 echo "Checking pins that cannot read versions.env:"
 
 # --- Backend Dockerfile ARG defaults and derived base images ------------------

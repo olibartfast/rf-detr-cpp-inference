@@ -387,20 +387,23 @@ notes exactly what went out unverified.
 **The version number is the maintainer's decision.** Ask for it; never pick the bump level
 yourself. Hardening, refactors, tooling and fixes with no behaviour change are a patch release.
 
-The project version is stated in four places, and they must agree (the first three were reconciled
-in v0.5.0):
+The root `VERSION` file is the project version source; it is read by `CMakeLists.txt` and must
+agree with the latest released `[vX.Y.Z]` heading in `CHANGELOG.md` and the restatements below
+(the first three were reconciled in v0.5.0):
 
 | Location | Form |
 |----------|------|
-| `CMakeLists.txt` | `project(rfdetr_inference VERSION X.Y.Z ...)` |
+| `VERSION` | `X.Y.Z` (single source; read by `CMakeLists.txt` into `project(rfdetr_inference VERSION ...)`) |
 | `vcpkg.json` | `"version-string"` |
 | `README.md` | the version badge and its release-tag link |
-| `specs/tech-stack.md` | the "`project()` declares `VERSION X.Y.Z`" sentence |
+| `specs/tech-stack.md` | the "root `VERSION` file declares `X.Y.Z`" sentence |
+| `CHANGELOG.md` | latest released `## [vX.Y.Z]` heading |
 
-Set all four to the release version in the release commit. Dependency
-pins live only in `versions.env`: run `./scripts/check_version_sync.sh`, which verifies every
-restatement (Dockerfile `ARG`s, `conanfile.txt`, `deploy/requirements.txt`, export defaults, the
-README version tables), and see "Known pin duplications" in `specs/tech-stack.md`.
+Set `VERSION` and the restatements to the release version in the release commit (do not add a
+literal back to `CMakeLists.txt`). Dependency pins live only in `versions.env`: run
+`./scripts/check_version_sync.sh`, which verifies every restatement (Dockerfile `ARG`s,
+`conanfile.txt`, `deploy/requirements.txt`, export defaults, the README version tables) and the
+project-version coupling, and see "Known pin duplications" in `specs/tech-stack.md`.
 
 #### Step 3 — Spec Sync checklist
 

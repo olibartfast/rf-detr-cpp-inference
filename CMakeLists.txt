@@ -1,5 +1,16 @@
 cmake_minimum_required(VERSION 3.12)
-project(rfdetr_inference VERSION 0.7.2 LANGUAGES CXX C)
+
+# Project version single source of truth (checked against CHANGELOG.md and the
+# other restatements by scripts/check_version_sync.sh).
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
+    message(FATAL_ERROR "Missing VERSION file at ${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
+endif()
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" RFDETR_PROJECT_VERSION LIMIT_COUNT 1)
+string(STRIP "${RFDETR_PROJECT_VERSION}" RFDETR_PROJECT_VERSION)
+if(NOT RFDETR_PROJECT_VERSION MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+$")
+    message(FATAL_ERROR "VERSION must contain MAJOR.MINOR.PATCH, got '${RFDETR_PROJECT_VERSION}'")
+endif()
+project(rfdetr_inference VERSION ${RFDETR_PROJECT_VERSION} LANGUAGES CXX C)
 
 # Set C++ standard to C++20
 set(CMAKE_CXX_STANDARD 20)

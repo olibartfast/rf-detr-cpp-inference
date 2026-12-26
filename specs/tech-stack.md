@@ -138,8 +138,10 @@ All three push/PR workflows (`ci.yml`, `lint.yml`, `gpu-compile.yml`) trigger on
 
 - The README version tables restate `versions.env` for readers at a glance; `AGENTS.md`
   requires them, and `check_version_sync.sh` verifies them. No other prose states a pinned value.
-- `project()` declares `VERSION 0.7.2`; `vcpkg.json` and the README badge agree. This is a *project*
-  version, not a dependency pin, so `versions.env` does not cover it.
+- The root [`VERSION`](../VERSION) file declares `0.7.2`; CMake's `project()` reads it, and
+  `vcpkg.json`, the README badge/link and the latest released `CHANGELOG.md` heading agree
+  (`check_version_sync.sh` verifies them). This is a *project* version, not a dependency pin, so
+  `versions.env` does not cover it.
 - `dockerfile.trt` forwards `--build-arg TENSORRT_VERSION` to CMake as `-DTENSORRT_VERSION`, because the TensorRT shim directory it creates must match what CMake looks for. Any future build arg that names a pin needs the same forwarding.
 - `scripts/run_gate.sh` defaults `CUDA_ARCH=89` rather than the build default
   `CUDA_ARCHITECTURES=86`. Deliberate, and not a pin: the value is a property of whichever
