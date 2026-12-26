@@ -27,7 +27,10 @@ locally with pinned `rfdetr 1.14.1`, `litert-torch 0.10.0`, `ai-edge-litert 2.3.
   `RFDETRIntegrationTest.InvalidImagePath` sets `Config::resolution=224` while the fixed LiteRT
   model is 384, so constructing `RFDETRInference` throws shape mismatch before the test's
   `EXPECT_THROW` on `preprocess_image`. This is a test/config mismatch on fixed-shape models,
-  not a LiteRT backend crash; not changed in this pass.
+  not a LiteRT backend crash.
+  - **Fixed in pre-release review:** the integration tests now use `Config::resolution=0`
+    (auto-detect). Locally rebuilt LiteRT `-DWERROR=ON` and ran `integration_tests` with the
+    detection 384 + keypoint 384 models: **5 PASS, 2 SKIPPED, 0 FAILED**; `unit_tests` 123/123.
 
 ## ExecuTorch
 

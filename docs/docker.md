@@ -38,8 +38,8 @@ segmentation postprocessing onto the TensorRT backend — see the file's header 
 > or registry package), so the first build is slow — it clones ExecuTorch with recursive
 > submodules and installs a CPU-only `torch` wheel for the operator codegen. Pin a
 > different runtime with `--build-arg EXECUTORCH_VERSION=<tag>`; it defaults to
-> `EXECUTORCH_VERSION` from `versions.env`, to match the exporter the pinned
-> `rfdetr[executorch]` resolves, and enables the optimized
+> `EXECUTORCH_VERSION` from `versions.env`, matching the `executorch` version installed
+> alongside the pinned `rfdetr[executorch]` for export, and enables the optimized
 > kernel set that 1.9.1+ `.pte` files need. The build applies the
 > upstream `extension_evalue_util` install fix automatically. ExecuTorch links
 > statically, so the runtime image ships no extra shared libraries and needs no GPU.
@@ -108,8 +108,8 @@ docker run --gpus all -v $(pwd)/data:/data -v $(pwd)/exports:/exports rfdetr-trt
 All four images need outbound HTTPS at build time. GTest (and, when enabled, Google
 Benchmark) is resolved via `FetchContent`, which `git clone`s
 `github.com/google/googletest.git` at configure time, unconditionally and in every backend.
-`dockerfile.onnxrt` additionally downloads the ONNX Runtime archive from the GitHub
-release; `dockerfile.executorch` additionally clones `github.com/pytorch/executorch.git`
+`dockerfile.onnxrt` additionally downloads the pinned ONNX Runtime package from NuGet;
+`dockerfile.executorch` additionally clones `github.com/pytorch/executorch.git`
 and installs the CPU `torch` wheel from PyPI; `dockerfile.litert` installs the pinned
 `ai-edge-litert` wheel from PyPI and downloads the LiteRT SDK archive from its GitHub
 release. A build where these are blocked fails with
@@ -133,5 +133,6 @@ cp -r build/_deps/gtest-src third_party/googletest
 ```
 
 Note `-DDEPS_OFFLINE=ON` does not cover this: GTest is `FETCHCONTENT`-acquired, which the
-offline mode explicitly does not resolve. There is no offline path for the ONNX Runtime
-archive download or the ExecuTorch from-source build yet.
+offline mode explicitly does not resolve. ONNX Runtime can be supplied offline through a
+populated `ONNXRUNTIME_ROOTDIR` or pre-extracted `DEPS_PROVIDED_DIR`; the ExecuTorch
+from-source build has no offline path yet.

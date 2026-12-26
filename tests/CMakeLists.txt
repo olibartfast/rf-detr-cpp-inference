@@ -117,7 +117,7 @@ add_custom_target(run_tests
     COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
     DEPENDS unit_tests integration_tests
     COMMENT "Running all tests..."
-    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}"
 )
 
 # --- Valgrind: memcheck (correctness) + profilers (callgraph/massif) ---

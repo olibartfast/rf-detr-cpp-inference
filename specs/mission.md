@@ -10,8 +10,8 @@ The project is kept deliberately in step with upstream [`rfdetr`](https://github
 
 These are the invariants. Breaking one is a design change, not a bug fix.
 
-- **Exactly one inference backend compiles in.** Enabling two is a configure-time error (`CMakeLists.txt:108-123`). This became an error in v0.4.0; before that the build silently fell back to ONNX Runtime.
-- **Backends live behind an interface.** Every backend implements `rfdetr::backend::InferenceBackend` (`include/rfdetr/backends/inference_backend.hpp:19`) and is constructed by `create_backend()`. Adding or changing a backend means working inside that interface — never adding backend branches to `RFDETRInference`.
+- **Exactly one inference backend compiles in.** Enabling two is a configure-time error (`CMakeLists.txt:148-167`). This became an error in v0.4.0; before that the build silently fell back to ONNX Runtime.
+- **Backends live behind an interface.** Every backend implements `rfdetr::backend::InferenceBackend` (`include/rfdetr/backends/inference_backend.hpp:22`) and is constructed by `create_backend()`. Adding or changing a backend means working inside that interface — never adding backend branches to `RFDETRInference`.
 - **Media and display are swappable the same way.** `USE_OPENCV` selects OpenCV or FFmpeg+SDL2+stb behind `include/rfdetr/media.hpp` and `src/media/display.hpp`. No backend-specific type may leak into core code.
 - **CPU and GPU postprocessing stay numerically in step.** They are two implementations of one contract. The v0.4.0 bilinear-resize fix landed in `src/media/media.cpp` *and* was mirrored into `src/gpu/rfdetr_postprocess.cu` for exactly this reason. Never fix one alone.
 - **Unit tests need no model file.** A backend is injected through the second `RFDETRInference` constructor together with `tests/support/mock_backend.hpp`.

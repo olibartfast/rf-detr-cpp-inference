@@ -10,6 +10,7 @@ string(STRIP "${RFDETR_PROJECT_VERSION}" RFDETR_PROJECT_VERSION)
 if(NOT RFDETR_PROJECT_VERSION MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+$")
     message(FATAL_ERROR "VERSION must contain MAJOR.MINOR.PATCH, got '${RFDETR_PROJECT_VERSION}'")
 endif()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
 project(rfdetr_inference VERSION ${RFDETR_PROJECT_VERSION} LANGUAGES CXX C)
 
 # Set C++ standard to C++20
@@ -120,7 +121,13 @@ endif()
 # FetchContent targets (GoogleTest, Google Benchmark) stay untouched.
 function(rfdetr_apply_build_flags target)
     if(RFDETR_PROJECT_COMPILE_OPTIONS)
-        target_compile_options(${target} PRIVATE ${RFDETR_PROJECT_COMPILE_OPTIONS})
+        # Sanitizer/profiling flags are host compiler options; nvcc rejects
+        # them unless scoped to C/C++ or wrapped with -Xcompiler.
+        foreach(_option IN LISTS RFDETR_PROJECT_COMPILE_OPTIONS)
+            target_compile_options(${target} PRIVATE
+                "$<$<COMPILE_LANGUAGE:C>:${_option}>"
+                "$<$<COMPILE_LANGUAGE:CXX>:${_option}>")
+        endforeach()
     endif()
     if(RFDETR_PROJECT_CXX_COMPILE_OPTIONS)
         target_compile_options(${target} PRIVATE ${RFDETR_PROJECT_CXX_COMPILE_OPTIONS})

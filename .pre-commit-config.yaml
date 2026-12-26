@@ -23,3 +23,5 @@ repos:
           - src
           - -I
           - apps
+          - -I
+          - tests/support

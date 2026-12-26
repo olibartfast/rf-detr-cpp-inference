@@ -19,7 +19,7 @@ restatement drifts. Run it after editing `versions.env`.
 
 | Layer | Choice | Version | Notes |
 |-------|--------|---------|-------|
-| Language | C++20 | — | `CMakeLists.txt:5`; CUDA C++20 for `.cu` (`:206`) |
+| Language | C++20 | — | `CMakeLists.txt:17`; CUDA C++20 for `.cu` (`:252`) |
 | Build | CMake | ≥ 3.12 | `CMakeLists.txt:1`; **3.17+** if ExecuTorch falls back to the source build |
 | Compiler | Clang 15+ / GCC 12+ | — | CI and Docker use clang-18 |
 | Generator | Ninja | — | Optional but assumed by every documented command |
@@ -90,12 +90,12 @@ The CUDA preprocessor runs at any resolution. For DALI, only resolutions **432**
 | `USE_CUDA_POSTPROCESS` | OFF | `CMakeLists.txt` |
 | `USE_GPU_PIPELINE` | OFF (enables `USE_CUDA_PREPROCESS`, or DALI if `USE_DALI` is given, plus `USE_CUDA_POSTPROCESS`) | `CMakeLists.txt` |
 | `WERROR` | OFF | `CMakeLists.txt` |
-| `SANITIZERS` (ASan+UBSan) | OFF | `:38` |
-| `STRICT_UBSAN` | OFF | `:39` |
-| `THREAD_SANITIZER` | OFF | `:40` |
+| `SANITIZERS` (ASan+UBSan) | OFF | `:66` |
+| `STRICT_UBSAN` | OFF | `:67` |
+| `THREAD_SANITIZER` | OFF | `:68` |
 | `BENCHMARKS` | OFF | `CMakeLists.txt`; benchmark target built from `tests/CMakeLists.txt` when `RFDETR_BUILD_TESTS=ON` |
 | `RFDETR_BUILD_TESTS` | ON at top level, OFF when embedded | `CMakeLists.txt`; gates tests, benchmarks, developer tools and GoogleTest discovery |
-| `PROFILING` | OFF (frame pointers + debug info on every target, for `perf`/Valgrind call graphs; orthogonal to `CMAKE_BUILD_TYPE`) | `:80` |
+| `PROFILING` | OFF (frame pointers + debug info on every target, for `perf`/Valgrind call graphs; orthogonal to `CMAKE_BUILD_TYPE`) | `:110` |
 | `DEPS_MODE` | `apt` (`apt\|conan\|vcpkg\|auto`) | `cmake/deps/Deps.cmake:6` |
 | `DEPS_DEBUG` | OFF | `cmake/deps/Deps.cmake` |
 | `RFDETR_VERSIONS_ENV` | `<repo>/versions.env` | `cmake/versions.cmake` |

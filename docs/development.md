@@ -11,10 +11,10 @@ If you have `clang-format-18` installed, you can check and auto-format all sourc
 
 ```bash
 # Check for formatting issues (no changes made):
-find src tests -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 --dry-run --Werror
+find include src apps tests tools -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 --dry-run --Werror
 
 # Auto-format in place:
-find src tests -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 -i
+find include src apps tests tools -name '*.cpp' -o -name '*.hpp' | xargs clang-format-18 -i
 ```
 
 Ubuntu 26.04 and newer no longer ship clang 18 in the archive. Install the pinned
@@ -32,7 +32,7 @@ cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
 # Run clang-tidy on project sources (same exclusion as lint.yml: the default
 # configure has no TensorRT headers):
-find src -name '*.cpp' ! -name 'tensorrt_backend.cpp' | xargs clang-tidy-18 -p build
+find include src apps tools -name '*.cpp' ! -name 'tensorrt_backend.cpp' | xargs clang-tidy-18 -p build
 ```
 
 Suppress a finding only with a line-scoped `// NOLINT(<check>)` and its reason.
@@ -45,11 +45,12 @@ If you have `cppcheck` installed, you can run additional static analysis:
 sudo apt-get install -y cppcheck
 
 # Run manually:
-cppcheck --enable=all --std=c++20 \
+cppcheck --enable=all --check-level=exhaustive --std=c++20 \
   --suppress=missingIncludeSystem \
   --suppress=unmatchedSuppression \
+  --suppress=unusedFunction \
   --error-exitcode=1 \
-  -I include -I src -I apps include/ src/ apps/
+  -I include -I src -I apps -I tests/support include/ src/ apps/ tools/
 ```
 
 This is also run automatically on every commit via pre-commit (see [Pre-commit](#pre-commit-optional)).
@@ -186,9 +187,9 @@ A measured profile of the CPU ONNX Runtime path (timing, counters, call graph, h
 ## Code Quality Tools
 | Tool | Purpose | How to run |
 |------|---------|------------|
-| `clang-format-18` | Code formatting | `find include src apps tests -name '*.cpp' -o -name '*.hpp' \| xargs clang-format-18 -i` |
-| `clang-tidy-18` | Static analysis (AST-based); every finding is an error | `find include src apps -name '*.cpp' ! -name 'tensorrt_backend.cpp' \| xargs clang-tidy-18 -p build` |
-| `cppcheck` | Static analysis (flow-based) | `cppcheck --enable=all --std=c++20 -I include -I src -I apps include/ src/ apps/` |
+| `clang-format-18` | Code formatting | `find include src apps tests tools -name '*.cpp' -o -name '*.hpp' \| xargs clang-format-18 -i` |
+| `clang-tidy-18` | Static analysis (AST-based); every finding is an error | `find include src apps tools -name '*.cpp' ! -name 'tensorrt_backend.cpp' \| xargs clang-tidy-18 -p build` |
+| `cppcheck` | Static analysis (flow-based) | `cppcheck --enable=all --check-level=exhaustive --std=c++20 --suppress=missingIncludeSystem --suppress=unmatchedSuppression --suppress=unusedFunction -I include -I src -I apps -I tests/support include/ src/ apps/ tools/` |
 | AddressSanitizer(ASan) + UndefinedBehaviorSanitizer(UBSan) | Runtime memory/UB detection | `-DSANITIZERS=ON` at configure time |
 | Strict UndefinedBehaviorSanitizer (UBSan) | Extra bounds and vptr checks; Clang also enables implicit-conversion | `-DSTRICT_UBSAN=ON` at configure time |
 | ThreadSanitizer (TSan) | Runtime data-race detection | `-DTHREAD_SANITIZER=ON` at configure time |
