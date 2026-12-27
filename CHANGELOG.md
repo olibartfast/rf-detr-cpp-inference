@@ -7,24 +7,25 @@ Validation records live in `specs/features/`, not here.
 
 ## [v0.7.3] - 2026-12-27
 
+### Breaking
+- Export tooling requires Python 3.11+ (previously 3.10+).
+- Public headers no longer expose internal GPU/DALI headers; callers needing DALI preprocessor internals include the DALI preprocessor header directly.
+
 ### Added
-- Root `VERSION` file as the project version source, read by CMake and checked against the latest `CHANGELOG.md` release plus `vcpkg.json`, the README badge/link and `specs/tech-stack.md` by `scripts/check_version_sync.sh`.
+- Root `VERSION` file as the single source of truth for the project version, read by CMake (with automatic reconfigure on edit) and validated against `CHANGELOG.md`, `vcpkg.json`, `README.md` and project docs by `scripts/check_version_sync.sh`.
+- `RFDETR_BUILD_TESTS` CMake option (default `ON` at top level, `OFF` when embedded) to control test, benchmark and developer-tool target generation.
 
 ### Changed
-- Export tooling aligned with [RF-DETR 1.14.1](https://github.com/roboflow/rf-detr/releases/tag/1.14.1), including [1.14.0](https://github.com/roboflow/rf-detr/releases/tag/1.14.0) and [1.13.2](https://github.com/roboflow/rf-detr/releases/tag/1.13.2); Python 3.11+ is now required for export, and the exported tensor contract is unchanged.
-- Project layout modernized: public headers under `include/rfdetr/` with legacy forwarding shims, responsibility-based source folders, `apps/` and `tools/`, per-area CMake files with `RFDETR_BUILD_TESTS`, and unchanged `build/<target>` artifact paths.
+- Export tooling aligned with [RF-DETR 1.14.1](https://github.com/roboflow/rf-detr/releases/tag/1.14.1), incorporating upstream changes from [1.14.0](https://github.com/roboflow/rf-detr/releases/tag/1.14.0) and [1.13.2](https://github.com/roboflow/rf-detr/releases/tag/1.13.2). The exported tensor contract is unchanged.
+- Repository and CMake layout modernized: public headers moved to `include/rfdetr/` (legacy forwarding shims retained for backward compatibility), source files reorganized by responsibility alongside dedicated `apps/`, `tools/` and per-area CMake files, and `build/<target>` artifact paths remain unchanged.
+- Formatting, clang-tidy and cppcheck coverage extended to `tools/`.
 
 ### Fixed
-- Backend and GPU feature definitions reach the CLI, application and tests after the layout split, restoring GPU CLI flags and backend-specific test compilation.
-- GPU parity integration test matches detections by class and nearest location instead of output order, so DALI preprocessing that reorders near-tied scores still passes.
-- The GPU parity unit test includes the DALI preprocessor header directly after the public header stopped exposing GPU internals.
-- ExecuTorch runtime, optimized op library and XNNPACK delegate link options propagate to consumers again, restoring delegate and kernel self-registration for `.pte` inference after the layout split.
-- The `run_tests` build target runs CTest from the build directory instead of silently finding no tests in the source directory.
-- Editing the root `VERSION` file reconfigures existing CMake build trees.
-- Integration tests auto-detect the model resolution instead of forcing 224, fixing LiteRT fixed-shape failures and making `EmptyLabelFile` exercise label-file handling.
-- `scripts/run_gate.sh` reports skipped GPU parity tests as `UNRUN` and resolves relative model paths when running integration tests from the repository root.
-- Formatting, clang-tidy and cppcheck cover `tools/`, and the GPU parity fixture generator handles exceptions in `main`.
-
+- `run_tests` build target runs CTest from the build directory instead of silently finding no tests in the source directory.
+- Integration tests auto-detect the model resolution instead of forcing 224, fixing LiteRT fixed-shape failures and ensuring `EmptyLabelFile` exercises label-file handling.
+- GPU parity integration test matches detections by class and nearest location rather than output order, avoiding false failures when DALI preprocessing reorders near-tied scores.
+- `scripts/run_gate.sh` reports skipped GPU parity tests as `UNRUN` and resolves relative model paths when run from the repository root.
+- GPU parity fixture generator handles exceptions in `main`.
 
 ## [v0.7.2] - 2026-12-12
 
