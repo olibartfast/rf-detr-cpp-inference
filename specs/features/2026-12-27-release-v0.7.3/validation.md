@@ -38,16 +38,24 @@ Existing verification records:
 
 ## Cut and publication
 
-- [ ] `release/v0.7.3` merged to `master`, tagged `v0.7.3`, merged back to `develop`, branch
-      deleted.
-- [ ] `master`, `develop` and the tag pushed after maintainer approval; CI green on all three.
-- [ ] Fresh clone of tag `v0.7.3` configured, built and passed 11/11 CTest under the default ONNX
-      Runtime backend.
-- [ ] GitHub release `v0.7.3` published after the tag's CI is green.
+- [x] `release/v0.7.3` merged to `master`, tagged `v0.7.3`, merged back to `develop`, branch
+      deleted. Release commit `18658d0`; annotated tag `v0.7.3` -> `76e0e43`; `master` at
+      `76e0e43`; `develop` merge `c0525d4`.
+- [x] `master`, `develop` and the tag pushed after maintainer approval; CI green on all three:
+      - `develop` `c0525d4`: Build & Test `52022538975`, GPU Backend Compile `52022539042`,
+        C++ Lint & Build `52022539026`.
+      - `master` `76e0e43`: Build & Test `52022540431`, GPU Backend Compile `52022540487`,
+        C++ Lint & Build `52022540451`.
+      - tag `v0.7.3` (`76e0e43`): C++ Lint & Build `52022540312`.
+- [x] Fresh clone of tag `v0.7.3` (`76e0e43d8ff6c52310ce70179a0307f0ef12e1af`) configured, built
+      and passed 11/11 CTest under the default ONNX Runtime backend; contains `dockerfile.litert`
+      and the `[v0.7.3] - 2026-12-27` changelog entry.
+- [x] [GitHub release `v0.7.3`](https://github.com/olibartfast/rf-detr-cpp-inference/releases/tag/v0.7.3)
+      published after the tag's CI was green.
 
 ## Definition of done
 
 - [x] `[Unreleased]` moved to `[v0.7.3] - 2026-12-27`, a fresh `[Unreleased]` opened.
 - [x] Version statements agree at `0.7.3` everywhere.
 - [x] Roadmap baseline and status bullet reflect v0.7.3.
-- [ ] This record updated with the tag commit, CI results and publication state.
+- [x] This record updated with the tag commit, CI results and publication state.
