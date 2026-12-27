@@ -27,8 +27,11 @@ Existing verification records:
 - [Jetson CUDA/TensorRT/DALI](../2026-12-26-jetson-gpu-verification/validation.md): CUDA and DALI
   builds, unit tests, four-combination parity, CLI and 1000-frame non-sanitized video pass.
   `compute-sanitizer` 10-frame CUDA memcheck passed with `0 errors`; 1000-frame runs started
-  2026-12-26 22:23 UTC and were **still in progress** at release cut (CUDA run active, DALI
-  queued). They remain **unverified** in this record and are not claimed as passing.
+  2026-12-26 22:23 UTC and were **still in progress** at release cut. They completed
+  post-release: CUDA **PASS** (`ERROR SUMMARY: 0 errors`, 1h08m31s) and DALI **FAIL against the
+  no-findings gate** (`ERROR SUMMARY: 4 errors`, four `CUDA_ERROR_OUT_OF_MEMORY` on
+  `cuMemAddressReserve` during DALI/nvjpeg2k initialization, 1h06m34s; 1000 frames processed,
+  zero kernel memory-access/leak findings). Details in the Jetson validation record.
 - [Brev A6000 CUDA/DALI](../2026-12-26-brev-gpu-verification/validation.md): builds, unit
   tests, parity and 1000-frame non-sanitized video pass; 10-frame memcheck reported 2 (CUDA) /
   20 (DALI) IMEX CUDA API init errors with zero memory-access findings; 1000-frame memcheck UNRUN.

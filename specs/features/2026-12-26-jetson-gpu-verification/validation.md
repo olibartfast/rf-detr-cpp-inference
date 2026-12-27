@@ -91,8 +91,16 @@ side (`7.68 px` for `dog.jpg`), mask IoU ≥ `0.95`.
       (`Processed 1000 frames`, 1m20s).
 - [x] `compute-sanitizer --tool memcheck` on a 10-frame 432×432 video through the CUDA full
       pipeline completed with `ERROR SUMMARY: 0 errors` (1m37s).
-- [ ] 1000-frame `compute-sanitizer` run — `UNRUN`: extrapolated from the 10-frame run (~9.7 s/frame,
-      ≈ 2.7 h) and not attempted in this session.
+- [x] 1000-frame `compute-sanitizer --tool memcheck` through the CUDA full pipeline — **PASS**:
+      `ERROR SUMMARY: 0 errors`, `Processed 1000 frames`, 2026-12-26 22:23:17–23:31:48 UTC
+      (1h08m31s); output `/results/jetson-long-cuda-sanitized.mp4` (2.1 MB).
+- [ ] 1000-frame `compute-sanitizer --tool memcheck` through the DALI + CUDA pipeline (with
+      `DALI_DISABLE_NVML=1`) — **FAIL against the no-findings gate**: `Processed 1000 frames`,
+      `ERROR SUMMARY: 4 errors`, 2026-12-26 23:31:48–2026-12-27 00:38:22 UTC (1h06m34s). All four
+      are identical `CUDA_ERROR_OUT_OF_MEMORY` errors on `cuMemAddressReserve` raised from
+      `dali::mm::cuda_vm_resource::va_allocate` via `dali::imgcodec::static_dali_device_malloc` /
+      `nvjpeg2kDecodeStateCreate` during DALI pipeline/decoder initialization; zero kernel
+      memory-access or leak findings. Output `/results/jetson-long-dali-sanitized.mp4` (2.0 MB).
 
 ## Findings fixed
 
