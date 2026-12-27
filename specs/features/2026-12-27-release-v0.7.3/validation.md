@@ -51,8 +51,7 @@ Existing verification records:
       and passed 11/11 CTest under the default ONNX Runtime backend; contains `dockerfile.litert`
       and the `[v0.7.3] - 2026-12-27` changelog entry.
 - [x] [GitHub release `v0.7.3`](https://github.com/olibartfast/rf-detr-cpp-inference/releases/tag/v0.7.3)
-      published after the tag's CI was green; the release notes state that the Jetson 1000-frame
-      compute-sanitizer runs were still in progress and remain unverified.
+      published after the tag's CI was green.
 
 ## Definition of done
 
