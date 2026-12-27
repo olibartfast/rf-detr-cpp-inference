@@ -53,6 +53,21 @@ Existing verification records:
 - [x] [GitHub release `v0.7.3`](https://github.com/olibartfast/rf-detr-cpp-inference/releases/tag/v0.7.3)
       published after the tag's CI was green.
 
+## Post-publication changelog redo
+
+- [x] `CHANGELOG.md` `[v0.7.3]` replaced with a cleaned entry: breaking requirements surfaced,
+      in-branch layout noise removed, internal tooling separated; the GitHub release notes were
+      updated from the revised entry and the verification paragraph removed (validation remains
+      recorded in this directory).
+- [x] Tag `v0.7.3` recreated on `master` commit `14341ce` (annotated tag object `a6f5c97`),
+      replacing `76e0e43`; `master` pushed at `14341ce`; merge back to `develop` at `907b37b`.
+- [x] CI green on the redone refs:
+      - `develop` `907b37b`: Build & Test `52031169166`, GPU Backend Compile `52031169173`,
+        C++ Lint & Build `52031169168`.
+      - `master` `14341ce`: Build & Test `52031169180`, GPU Backend Compile `52031169228`,
+        C++ Lint & Build `52031169200`.
+      - tag `v0.7.3` (`14341ce`): C++ Lint & Build `52031173122`.
+
 ## Definition of done
 
 - [x] `[Unreleased]` moved to `[v0.7.3] - 2026-12-27`, a fresh `[Unreleased]` opened.
