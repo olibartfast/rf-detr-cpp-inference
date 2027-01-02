@@ -122,7 +122,7 @@ These are enforced at configure time or by the runtime — not style preferences
 | `gpu-compile.yml` — GPU Backend Compile | Compile-only matrix, `-DWERROR=ON`: TensorRT alone, +CUDA preprocess, +DALI preprocess, +CUDA postprocess, full pipeline (CUDA), full pipeline (DALI), all against the pinned `TENSORRT_VERSION`/`DALI_VERSION` headers and the `CUDA_VERSION` toolkit; the TensorRT entry also checks that both preprocessors together fail at configure. Builds `rfdetr_inference_lib` only — the staged shared objects are stubs, so no target that links is reachable |
 | `deps-modes.yml` — Dependency Modes | `workflow_dispatch` only; matrix over apt / conan / vcpkg |
 
-All three push/PR workflows (`ci.yml`, `lint.yml`, `gpu-compile.yml`) trigger on `master` and `develop`. Integration tests are not run by CI.
+All three push/PR workflows (`ci.yml`, `lint.yml`, `gpu-compile.yml`) trigger on `master`. Integration tests are not run by CI.
 
 ## Bumping a version
 
