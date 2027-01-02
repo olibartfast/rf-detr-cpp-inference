@@ -15,7 +15,7 @@ Read these before starting work; this file covers commands, the specs cover inte
 `docs/` is for users of the inference application; instructions aimed at whoever (or whatever) *works on* this repository live here in `specs/` and in this file's workflow checklists.
 
 ## Workflow
-The loop: pick the next unticked phase in `specs/roadmap.md` → write its spec → implement from `plan.md` → pass `validation.md` → update `CHANGELOG.md` → merge to `develop` → tick the phase.
+The loop: pick the next unticked phase in `specs/roadmap.md` → write its spec → implement from `plan.md` → pass `validation.md` → update `CHANGELOG.md` → merge the short-lived branch to `master` → tick the phase.
 
 A spec directory under `specs/features/YYYY-MM-DD-<name>/` is **required** for a roadmap phase, a release, an upstream `rfdetr` alignment, or any change touching a path CI cannot execute (`src/gpu/`, `src/backends/tensorrt_backend.cpp`, `src/backends/executorch_backend.cpp`, `deploy/export_executorch.py`). It is **not** required for bug fixes, docs, or dependency bumps with no contract change — those go in `CHANGELOG.md` only. "CHANGELOG only" is about specs, not a mandate to log everything: `CHANGELOG.md` covers this C++ project's own features and fixes and the upstream `rfdetr` releases it tracks, so changes confined to agent tooling (`specs/`, `.claude/`, `.opencode/`, `AGENTS.md` and its pointer files) are recorded in the commit message alone.
 
@@ -25,10 +25,10 @@ Four workflows are written down as checklists at the end of this file. Each is p
 |-----------|----------|
 | [feature-spec](#checklist-feature-spec) | Starting a roadmap phase — find it, branch, interview, write the spec triple |
 | [rfdetr-alignment](#checklist-rfdetr-alignment) | An upstream `rfdetr` release lands — the standing obligation |
-| [release](#checklist-release) | Cutting a git-flow release |
+| [release](#checklist-release) | Preparing a trunk release and tag |
 | [gpu-verify](#checklist-gpu-verify) | Verifying TensorRT/DALI/CUDA — the gate CI cannot run |
 
-Git-flow: branch from `develop`, never from `master`.
+Trunk workflow: `master` is the only long-lived branch. Start each short-lived branch from an up-to-date `master` and merge it back to `master` after checks pass.
 
 ## Backend Selection
 Exactly one backend is compiled in; enabling two is a configure-time error.
@@ -209,10 +209,10 @@ If the user named a specific phase instead, use that one and say which.
 
 ##### 2. Create the branch
 
-Git-flow: branch from `develop`, never from `master`.
+Trunk workflow: branch from the latest `master`.
 
 ```bash
-git checkout develop && git pull
+git checkout master && git pull --ff-only
 git checkout -b feature/phase-<N>-<kebab-name>
 ```
 
@@ -277,7 +277,7 @@ Every tolerance must be a number. "Close enough" is not a gate.
 
 When `validation.md` is fully ticked: add one-line bullets to `CHANGELOG.md` under `[Unreleased]` (see
 [Changelog style](#changelog-style)), tick the phase's items in `specs/roadmap.md` and mark the heading
-`(Complete)`, then merge into `develop` and delete the branch.
+`(Complete)`, then merge into `master` and delete the branch.
 
 ### Checklist: rfdetr-alignment
 
@@ -358,7 +358,7 @@ Per the Spec Sync rule in `AGENTS.md`:
 
 ### Checklist: release
 
-*Cuts a git-flow release — Spec Sync documentation checks, [Unreleased] to [vX.Y.Z] in CHANGELOG.md, version-statement reconciliation across CMakeLists.txt/vcpkg.json/README, then release branch, tag, and merge back. Trigger when the user says "cut a release", "release vX.Y.Z", "prepare the release".*
+*Prepares a trunk release — Spec Sync documentation checks, [Unreleased] to [vX.Y.Z] in CHANGELOG.md, version-statement reconciliation across CMakeLists.txt/vcpkg.json/README, then tag the verified master commit. Trigger when the user says "cut a release", "release vX.Y.Z", "prepare the release".*
 
 #### Step 0 — Read before acting
 
@@ -438,20 +438,16 @@ From `AGENTS.md`. Every box is mandatory:
 
 #### Step 5 — Cut it
 
-Git-flow. Confirm with the user before pushing or tagging — these are outward-facing and hard to
-undo.
+Trunk release. Confirm with the user before pushing or tagging — these are outward-facing and hard to
+undo. Do not create a release branch or merge between long-lived branches.
 
 ```bash
-git checkout develop && git pull
-git checkout -b release/vX.Y.Z
+git checkout master && git pull --ff-only
 # version bumps + CHANGELOG commit here
-git checkout master && git merge --no-ff release/vX.Y.Z
 git tag -a vX.Y.Z -m "vX.Y.Z"
-git checkout develop && git merge --no-ff master
-git branch -d release/vX.Y.Z
 ```
 
-Push `master`, `develop`, and the tag only once the user has approved.
+Push `master` and the tag only once the user has approved.
 
 #### Step 6 — After
 

@@ -551,7 +551,7 @@ float against the Python interpreter, repeats inference, and checks failed/succe
 | **GPU Backend Compile** | `gpu-compile.yml` | Compiles the TensorRT backend and the GPU halves with `-DWERROR=ON` against TensorRT 11 headers: TensorRT alone, each GPU preprocessor (CUDA, DALI), CUDA postprocessing, and both full pipelines; also checks the two preprocessors are rejected together |
 | **Dependency Modes** | `deps-modes.yml` | `workflow_dispatch` only; matrix over apt / conan / vcpkg |
 
-All three push/PR workflows trigger on `master` and `develop`.
+All three push/PR workflows trigger on `master`.
 
 **What CI cannot do**, and what that means for you:
 

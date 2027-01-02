@@ -1,5 +1,7 @@
 # RF-DETR C++ Inference
 
+> **Development moved.** This project now lives in the [C++ Inference Lab](https://github.com/olibartfast/cpp-inference-lab/tree/main/case-studies/rf-detr). New development and validation records are maintained there. This repository remains available for the standalone project's history and releases.
+
 [![C++](https://img.shields.io/badge/language-C++20-blue.svg)](https://en.cppreference.com/w/cpp)
 [![CMake](https://img.shields.io/badge/build%20system-CMake-blue.svg)](https://cmake.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -285,7 +287,7 @@ Integration tests need a real model in the format the compiled-in backend accept
 Valgrind and benchmarks have their own build directories. All of it is in
 **[docs/development.md](docs/development.md)**.
 
-Three GitHub Actions workflows run on every push/PR to `master` and `develop`:
+Three GitHub Actions workflows run on every push/PR to `master`:
 
 | Workflow | File | What it does |
 |----------|------|-------------|

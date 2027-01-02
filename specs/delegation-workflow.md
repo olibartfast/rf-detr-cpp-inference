@@ -16,7 +16,7 @@ is missing a primitive.
 
 This sits **beside** the workflow in [AGENTS.md](../AGENTS.md), it does not
 replace it. The roadmap phases, the spec triple, the `CHANGELOG.md` update and
-the git-flow rules are the same regardless of which harness drives them.
+the trunk workflow is the same regardless of which harness drives them.
 
 ## The roles
 
@@ -111,7 +111,7 @@ or CI does.
 2. **Decompose.** `planner` writes the spec triple under
    `specs/features/YYYY-MM-DD-<name>/` when one is required (a roadmap phase, a
    release, an `rfdetr` alignment, or any change touching a path CI cannot
-   execute), branches from `develop`, and breaks `plan.md` into packets.
+   execute), branches from current `master`, and breaks `plan.md` into packets.
 3. **Dispatch.** `planner` sends one packet to `implementer`. Two packets run
    concurrently only if their writable-path sets are disjoint.
 4. **Implement.** `implementer` writes the named files, builds and runs targeted
@@ -126,7 +126,7 @@ or CI does.
    plan contradicts [`specs/mission.md`](mission.md), or when the right
    fix changes a contract rather than an implementation.
 7. **Close.** `validation.md` passes, `CHANGELOG.md` updated, merged to
-   `develop`, phase ticked in the roadmap.
+   `master`, phase ticked in the roadmap.
 
 The loop does not care whether a step crosses a harness boundary. Framing in one
 tool and implementing in another is a normal way to run it — the packet and the

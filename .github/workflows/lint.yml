@@ -15,10 +15,10 @@ name: C++ Lint & Build
 
 on:
   push:
-    branches: [master, develop]
+    branches: [master]
     tags: ['v*']
   pull_request:
-    branches: [master, develop]
+    branches: [master]
 
 jobs:
   version-sync:
